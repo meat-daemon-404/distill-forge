@@ -1,13 +1,13 @@
 """Zero-CDN Self-Contained Interactive HTML5/SVG Codebase Anatomy Renderer.
 
-Renders a complete offline DeepWiki & Architecture Explorer site with:
-- Blueprint Dark / Daylight Paper theme toggle
-- Interactive Pan/Zoom SVG Module Dependency Graph (layered topological layout,
-  click-to-highlight upstream/downstream neighborhoods, layer filter pills, Mermaid export)
-- Interactive Symbol Call-Graph Explorer (Callers -> Focus Symbol -> Callees SVG)
-- Execution Flow Walkthroughs & Guided Onboarding Reading Order
-- Inline SVG Complexity, LOC, Fan-In/Fan-Out & Test Coverage Charts
-- Searchable Domain Glossary & Global `/` Fuzzy Symbol Search
+Styled after Vercel's developer-documentation design system (see DESIGN.md):
+- Stark monochrome Light (`paper`) & Dark (`blueprint`) themes with 1px hairline
+  structural grids, subtle stacked shadows, and Develop/Preview/Ship accent hairlines.
+- Geist-inspired geometric system sans (`font-weight: 600` display ceiling, tight
+  negative tracking) + tabular monospace technical captions.
+- Interactive Pan/Zoom SVG Module Dependency Graph, Callers->Focus->Callees SVG
+  Call-Graph Explorer, Execution Flows, Complexity SVG Charts, Searchable Glossary,
+  and global `/` fuzzy search.
 - Strictly zero external CDN scripts, stylesheets, or font links.
 """
 
@@ -31,136 +31,157 @@ def render_anatomy_html(ir: dict[str, Any]) -> str:
     data_json = _safe_json_for_script(ir)
 
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="blueprint">
+<html lang="en" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escaped_title}</title>
 <style>
-:root, [data-theme="blueprint"] {{
-  --bg: #0b0f14;
-  --bg-elev: #121821;
-  --bg-card: #161e29;
-  --bg-hover: #1d2735;
-  --border: #263244;
-  --border-strong: #394b66;
-  --ink: #e7edf5;
-  --ink-dim: #94a3b8;
-  --ink-faint: #64748b;
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --cyan: #38bdf8;
-  --emerald: #34d399;
-  --rose: #fb7185;
-  --cobalt: #60a5fa;
-  --sand: #eab308;
-  --grid-dot: rgba(148, 163, 184, 0.11);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}}
-[data-theme="paper"] {{
-  --bg: #f6f3ec;
-  --bg-elev: #fbf9f5;
+:root, [data-theme="paper"] {{
+  --bg: #fafafa;
+  --bg-elev: #ffffff;
   --bg-card: #ffffff;
-  --bg-hover: #f1ece1;
-  --border: #dcd4c4;
-  --border-strong: #b9ad97;
-  --ink: #1e242b;
-  --ink-dim: #525d6a;
-  --ink-faint: #7c8794;
-  --accent: #c2410c;
-  --accent-soft: rgba(194, 65, 12, 0.10);
-  --cyan: #0369a1;
-  --emerald: #047857;
-  --rose: #be123c;
-  --cobalt: #1d4ed8;
-  --sand: #a16207;
-  --grid-dot: rgba(30, 36, 43, 0.08);
-  --shadow: 0 8px 24px rgba(30, 36, 43, 0.09);
+  --bg-soft: #f5f5f5;
+  --bg-hover: #f5f5f5;
+  --border: #ebebeb;
+  --border-strong: #c9c9c9;
+  --ink: #171717;
+  --ink-dim: #4d4d4d;
+  --ink-faint: #888888;
+  --primary: #171717;
+  --on-primary: #ffffff;
+  --accent: #0070f3;
+  --accent-soft: #eef6ff;
+  --cyan: #0891b2;
+  --emerald: #0070f3;
+  --rose: #e00;
+  --violet: #7928ca;
+  --amber: #ab570a;
+  --grid-dot: rgba(23, 23, 23, 0.08);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px #ebebeb;
+}}
+[data-theme="blueprint"] {{
+  --bg: #000000;
+  --bg-elev: #0a0a0a;
+  --bg-card: #111111;
+  --bg-soft: #171717;
+  --bg-hover: #1a1a1a;
+  --border: #262626;
+  --border-strong: #404040;
+  --ink: #ededed;
+  --ink-dim: #a1a1a1;
+  --ink-faint: #666666;
+  --primary: #ededed;
+  --on-primary: #000000;
+  --accent: #3291ff;
+  --accent-soft: rgba(0, 112, 243, 0.16);
+  --cyan: #50e3c2;
+  --emerald: #50e3c2;
+  --rose: #ff4d4d;
+  --violet: #a78bfa;
+  --amber: #f5a623;
+  --grid-dot: rgba(255, 255, 255, 0.09);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px #262626;
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px #333333;
 }}
 * {{ box-sizing: border-box; }}
+::selection {{ background: var(--primary); color: var(--on-primary); }}
 html, body {{
   margin: 0; padding: 0; height: 100%;
   background: var(--bg); color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  font-family: "Geist", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-feature-settings: "ss01", "ss02";
   font-size: 14px; line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }}
 code, pre, .mono {{
-  font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }}
 .app-shell {{
   display: grid;
-  grid-template-rows: 56px 1fr;
+  grid-template-rows: 58px 1fr;
   height: 100vh;
   overflow: hidden;
 }}
 header.topbar {{
+  position: relative;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 18px; gap: 14px;
+  padding: 0 20px; gap: 14px;
   background: var(--bg-elev);
   border-bottom: 1px solid var(--border);
   z-index: 20;
+}}
+header.topbar::before {{
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #007cf0, #00dfd8, #7928ca, #ff0080, #f5a623);
 }}
 .brand {{
   display: flex; align-items: center; gap: 10px; min-width: 0;
 }}
 .brand-mark {{
-  width: 28px; height: 28px; border-radius: 6px;
-  background: var(--accent-soft); border: 1px solid var(--accent);
-  display: grid; place-items: center; color: var(--accent);
-  font-weight: 800; font-size: 13px; flex-shrink: 0;
+  width: 26px; height: 26px; border-radius: 6px;
+  background: var(--primary); color: var(--on-primary);
+  display: grid; place-items: center;
+  font-weight: 600; font-size: 12px; flex-shrink: 0; letter-spacing: -0.04em;
 }}
 .brand-title {{
-  font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+  font-weight: 600; font-size: 15px; letter-spacing: -0.03em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }}
 .badge {{
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-  border: 1px solid var(--border); background: var(--bg-card); color: var(--ink-dim);
+  padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 500;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink-dim);
   white-space: nowrap;
 }}
-.badge.ok {{ border-color: var(--emerald); color: var(--emerald); }}
-.badge.warn {{ border-color: var(--rose); color: var(--rose); }}
-.badge.accent {{ border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }}
+.badge.ok {{ border-color: rgba(0, 112, 243, 0.35); color: var(--accent); background: var(--accent-soft); }}
+.badge.warn {{ border-color: rgba(238, 0, 0, 0.35); color: var(--rose); }}
+.badge.accent {{ border-color: var(--border-strong); color: var(--ink); background: var(--bg-card); }}
 nav.tabs {{
-  display: flex; gap: 4px; background: var(--bg);
-  padding: 4px; border-radius: 8px; border: 1px solid var(--border);
+  display: flex; gap: 2px; background: var(--bg-soft);
+  padding: 3px; border-radius: 8px; border: 1px solid var(--border);
 }}
 nav.tabs button {{
   border: none; background: transparent; color: var(--ink-dim);
   padding: 5px 12px; border-radius: 6px; cursor: pointer;
-  font-size: 12.5px; font-weight: 600; transition: background 0.15s, color 0.15s;
+  font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em;
+  transition: background 0.14s, color 0.14s; white-space: nowrap;
 }}
-nav.tabs button:hover {{ color: var(--ink); background: var(--bg-hover); }}
-nav.tabs button.active {{ background: var(--accent); color: #0b0f14; }}
-[data-theme="paper"] nav.tabs button.active {{ color: #ffffff; }}
+nav.tabs button:hover {{ color: var(--ink); background: var(--bg-card); }}
+nav.tabs button.active {{
+  background: var(--primary); color: var(--on-primary); font-weight: 500;
+}}
 .topbar-right {{
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
 }}
 .search-box {{
   position: relative; display: flex; align-items: center;
 }}
 .search-box input {{
-  width: 220px; padding: 6px 28px 6px 10px;
+  width: 220px; height: 32px; padding: 0 28px 0 10px;
   border-radius: 6px; border: 1px solid var(--border);
   background: var(--bg); color: var(--ink); font-size: 12.5px;
-  outline: none;
+  outline: none; transition: border-color 0.15s;
 }}
-.search-box input:focus {{ border-color: var(--accent); }}
+.search-box input:focus {{ border-color: var(--border-strong); }}
 .search-kbd {{
   position: absolute; right: 7px; font-size: 10px; color: var(--ink-faint);
-  border: 1px solid var(--border); padding: 0 4px; border-radius: 3px;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  border: 1px solid var(--border); padding: 0 4px; border-radius: 4px;
+  background: var(--bg-elev);
 }}
 .btn {{
-  padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+  height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border);
   background: var(--bg-card); color: var(--ink); cursor: pointer;
-  font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+  transition: background 0.14s, border-color 0.14s; white-space: nowrap;
 }}
-.btn:hover {{ background: var(--bg-hover); border-color: var(--border-strong); }}
+.btn:hover {{ background: var(--bg-soft); border-color: var(--border-strong); }}
 .workspace {{
   display: grid;
-  grid-template-columns: 1fr 370px;
+  grid-template-columns: 1fr 376px;
   min-height: 0;
   overflow: hidden;
 }}
@@ -170,7 +191,7 @@ nav.tabs button.active {{ background: var(--accent); color: #0b0f14; }}
 .inspector {{
   border-left: 1px solid var(--border);
   background: var(--bg-elev);
-  overflow-y: auto; padding: 16px;
+  overflow-y: auto; padding: 18px;
 }}
 .view {{ display: none; height: 100%; }}
 .view.active {{ display: block; }}
@@ -178,11 +199,12 @@ nav.tabs button.active {{ background: var(--accent); color: #0b0f14; }}
 /* Graph Canvas */
 .graph-wrap {{
   position: relative; width: 100%; height: 100%; overflow: hidden;
+  background-color: var(--bg);
   background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }}
 .graph-toolbar {{
-  position: absolute; top: 12px; left: 12px; right: 12px;
+  position: absolute; top: 14px; left: 14px; right: 14px;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 8px; pointer-events: none; z-index: 10;
 }}
@@ -193,133 +215,153 @@ nav.tabs button.active {{ background: var(--accent); color: #0b0f14; }}
 }}
 .pill {{
   border: 1px solid var(--border); background: var(--bg-card); color: var(--ink-dim);
-  padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 500;
   cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
 }}
-.pill .dot {{ width: 8px; height: 8px; border-radius: 50%; }}
-.pill.active {{ border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }}
+.pill .dot {{ width: 7px; height: 7px; border-radius: 50%; }}
+.pill.active {{ border-color: var(--primary); color: var(--ink); background: var(--bg-soft); }}
 svg.canvas {{ width: 100%; height: 100%; cursor: grab; display: block; }}
 svg.canvas:active {{ cursor: grabbing; }}
 .node-card {{ cursor: pointer; transition: opacity 0.15s; }}
 .node-card rect.box {{
-  rx: 8; ry: 8; fill: var(--bg-card); stroke: var(--border-strong); stroke-width: 1.5;
+  rx: 8; ry: 8; fill: var(--bg-card); stroke: var(--border-strong); stroke-width: 1.2;
 }}
-.node-card:hover rect.box {{ stroke: var(--accent); stroke-width: 2; }}
-.node-card.selected rect.box {{ stroke: var(--accent); stroke-width: 2.6; }}
-.node-card.dimmed {{ opacity: 0.22; }}
+.node-card:hover rect.box {{ stroke: var(--ink); stroke-width: 1.6; }}
+.node-card.selected rect.box {{ stroke: var(--accent); stroke-width: 2.2; }}
+.node-card.dimmed {{ opacity: 0.20; }}
 .edge-path {{
-  fill: none; stroke: var(--border-strong); stroke-width: 1.5; opacity: 0.65;
+  fill: none; stroke: var(--border-strong); stroke-width: 1.3; opacity: 0.72;
   transition: opacity 0.15s, stroke 0.15s, stroke-width 0.15s;
 }}
-.edge-path.out {{ stroke: var(--cyan); stroke-width: 2.4; opacity: 1; }}
-.edge-path.in {{ stroke: var(--accent); stroke-width: 2.4; opacity: 1; }}
+.edge-path.out {{ stroke: var(--accent); stroke-width: 2.2; opacity: 1; }}
+.edge-path.in {{ stroke: var(--violet); stroke-width: 2.2; opacity: 1; }}
 .edge-path.dimmed {{ opacity: 0.08; }}
 
 /* Content Pages */
-.page-pad {{ padding: 20px 24px 48px; max-width: 1120px; }}
+.page-pad {{ padding: 24px 28px 56px; max-width: 1140px; }}
 .kpi-grid {{
   display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 10px; margin-bottom: 18px;
+  gap: 1px; margin-bottom: 20px;
+  background: var(--border); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
 }}
 .kpi {{
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 8px; padding: 12px 14px;
+  background: var(--bg-card); padding: 14px 16px;
 }}
-.kpi-label {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }}
-.kpi-val {{ font-size: 22px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }}
+.kpi-label {{
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint);
+  font-family: "Geist Mono", ui-monospace, monospace;
+}}
+.kpi-val {{
+  font-size: 24px; font-weight: 600; letter-spacing: -0.04em;
+  margin-top: 3px; font-variant-numeric: tabular-nums;
+}}
 .section-card {{
   background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
+  border-radius: 8px; padding: 18px 20px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
 }}
 .section-card h2 {{
-  margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px; font-size: 16px; font-weight: 600; letter-spacing: -0.025em;
+  display: flex; align-items: center; gap: 8px;
 }}
 .flow-steps {{
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 10px;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin-top: 10px;
 }}
 .flow-step {{
-  flex: 1 1 200px; max-width: 270px;
-  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
-  background: var(--bg-elev); cursor: pointer; transition: border-color 0.15s;
+  flex: 1 1 205px; max-width: 280px;
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px 13px;
+  background: var(--bg); cursor: pointer; transition: border-color 0.14s, background 0.14s;
 }}
-.flow-step:hover {{ border-color: var(--accent); }}
+.flow-step:hover {{ border-color: var(--border-strong); background: var(--bg-soft); }}
 .flow-step .step-num {{
-  font-size: 10.5px; font-weight: 700; color: var(--accent); text-transform: uppercase;
+  font-size: 10.5px; font-weight: 500; color: var(--accent); text-transform: uppercase;
+  font-family: "Geist Mono", ui-monospace, monospace;
 }}
-.flow-step .step-sym {{ font-weight: 700; font-size: 12.5px; margin: 2px 0; word-break: break-all; }}
-.flow-step .step-doc {{ font-size: 11.5px; color: var(--ink-dim); }}
+.flow-step .step-sym {{ font-weight: 600; font-size: 12.5px; margin: 3px 0; word-break: break-all; }}
+.flow-step .step-doc {{ font-size: 12px; color: var(--ink-dim); line-height: 1.4; }}
 
 /* Inspector */
-.insp-header {{ border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }}
-.insp-title {{ font-size: 16px; font-weight: 800; word-break: break-all; margin: 4px 0; }}
-.insp-path {{ font-size: 11.5px; color: var(--ink-faint); word-break: break-all; }}
+.insp-header {{ border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 14px; }}
+.insp-title {{ font-size: 16px; font-weight: 600; letter-spacing: -0.025em; word-break: break-all; margin: 6px 0 2px; }}
+.insp-path {{
+  font-size: 11.5px; color: var(--ink-faint); word-break: break-all;
+  font-family: "Geist Mono", ui-monospace, monospace;
+}}
 .insp-metrics {{
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border); border: 1px solid var(--border);
+  border-radius: 6px; overflow: hidden; margin: 12px 0;
 }}
 .insp-m {{
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 6px; padding: 6px; text-align: center;
+  background: var(--bg-card); padding: 8px 4px; text-align: center;
 }}
-.insp-m b {{ display: block; font-size: 14px; }}
-.insp-m span {{ font-size: 10px; color: var(--ink-faint); text-transform: uppercase; }}
-.insp-sec {{ margin-top: 14px; }}
+.insp-m b {{ display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
+.insp-m span {{ font-size: 10px; color: var(--ink-faint); text-transform: uppercase; font-family: "Geist Mono", ui-monospace, monospace; }}
+.insp-sec {{ margin-top: 16px; }}
 .insp-sec h3 {{
-  font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--ink-faint); margin: 0 0 6px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink-faint); margin: 0 0 7px; font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500;
 }}
 .chip-list {{ display: flex; flex-wrap: wrap; gap: 5px; }}
 .chip {{
-  padding: 3px 8px; border-radius: 5px; font-size: 11.5px;
-  border: 1px solid var(--border); background: var(--bg-card); color: var(--ink);
-  cursor: pointer;
+  padding: 2px 8px; border-radius: 6px; font-size: 11.5px;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  cursor: pointer; transition: border-color 0.14s, background 0.14s;
 }}
-.chip:hover {{ border-color: var(--accent); color: var(--accent); }}
+.chip:hover {{ border-color: var(--ink); background: var(--bg-soft); }}
 .chip.ext {{ cursor: default; color: var(--ink-dim); }}
 .sym-item {{
-  padding: 7px 9px; border-radius: 6px; border: 1px solid var(--border);
-  background: var(--bg-card); margin-bottom: 6px; cursor: pointer;
+  padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg); margin-bottom: 6px; cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
 }}
-.sym-item:hover {{ border-color: var(--cyan); }}
-.sym-sig {{ font-size: 11px; color: var(--ink-dim); word-break: break-all; margin-top: 2px; }}
+.sym-item:hover {{ border-color: var(--border-strong); background: var(--bg-soft); }}
+.sym-sig {{ font-size: 11.5px; color: var(--ink-dim); word-break: break-all; margin-top: 2px; }}
 
 /* Tables */
-table.data-table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
+table.data-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
 table.data-table th, table.data-table td {{
-  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border);
   vertical-align: top;
 }}
 table.data-table th {{
   font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint);
+  font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500;
+  background: var(--bg-soft);
 }}
 table.data-table tr:hover td {{ background: var(--bg-hover); }}
 
 /* Search Dropdown */
 .search-results {{
-  position: absolute; top: 36px; right: 0; width: 390px; max-height: 400px;
-  overflow-y: auto; background: var(--bg-elev); border: 1px solid var(--border-strong);
-  border-radius: 8px; box-shadow: var(--shadow); display: none; z-index: 40;
+  position: absolute; top: 38px; right: 0; width: 400px; max-height: 410px;
+  overflow-y: auto; background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 8px; box-shadow: var(--shadow-pop); display: none; z-index: 40;
 }}
 .search-results.open {{ display: block; }}
 .sr-item {{
-  padding: 8px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+  padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
 }}
 .sr-item:hover {{ background: var(--bg-hover); }}
-.sr-name {{ font-weight: 700; font-size: 12.5px; }}
-.sr-meta {{ font-size: 11px; color: var(--ink-dim); }}
+.sr-name {{ font-weight: 600; font-size: 12.5px; }}
+.sr-meta {{ font-size: 11.5px; color: var(--ink-dim); }}
 
 /* Call graph controls */
 .call-controls {{
-  display: flex; gap: 10px; align-items: center; padding: 12px 18px;
+  display: flex; gap: 10px; align-items: center; padding: 12px 20px;
   border-bottom: 1px solid var(--border); background: var(--bg-elev);
 }}
 .call-controls select {{
-  background: var(--bg-card); color: var(--ink); border: 1px solid var(--border);
-  border-radius: 6px; padding: 6px 10px; font-size: 12.5px; max-width: 420px;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 10px; font-size: 12.5px; max-width: 440px;
+  font-family: "Geist Mono", ui-monospace, monospace;
 }}
 .toast {{
   position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-  background: var(--accent); color: #0b0f14; font-weight: 700; font-size: 12.5px;
-  padding: 7px 14px; border-radius: 6px; box-shadow: var(--shadow);
+  background: var(--primary); color: var(--on-primary); font-weight: 500; font-size: 12.5px;
+  padding: 8px 14px; border-radius: 6px; box-shadow: var(--shadow-pop);
   opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
 }}
 .toast.show {{ opacity: 1; }}
@@ -351,7 +393,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
         <span class="search-kbd">/</span>
         <div class="search-results" id="searchResults"></div>
       </div>
-      <button class="btn" id="themeBtn" title="Toggle Blueprint / Paper theme">Theme</button>
+      <button class="btn" id="themeBtn" title="Toggle Light / Dark theme">Dark Mode</button>
     </div>
   </header>
 
@@ -375,10 +417,10 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"></path>
               </marker>
               <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
               </marker>
               <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--violet)"></path>
               </marker>
             </defs>
             <g id="archViewport"></g>
@@ -390,7 +432,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
       <section class="view" id="view-calls">
         <div style="display:flex;flex-direction:column;height:100%;">
           <div class="call-controls">
-            <label for="symSelect" style="font-weight:700;font-size:12px;color:var(--ink-dim);">Focused Symbol:</label>
+            <label for="symSelect" class="mono" style="font-weight:500;font-size:11.5px;color:var(--ink-faint);text-transform:uppercase;">Focused Symbol:</label>
             <select id="symSelect"></select>
             <span class="badge" id="callStatsBadge"></span>
           </div>
@@ -398,7 +440,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
             <svg class="canvas" id="callSvg" aria-label="Symbol Call Graph">
               <defs>
                 <marker id="carrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"></path>
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
                 </marker>
               </defs>
               <g id="callViewport"></g>
@@ -438,11 +480,18 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
   const CALL_EDGES = DATA.call_graph.edges || [];
 
   const LAYER_COLORS = {{
-    0: "#f59e0b", // Entry / CLI
-    1: "#38bdf8", // Orchestration
-    2: "#60a5fa", // Core Engines
-    3: "#a78bfa", // Adapters & I/O
-    4: "#34d399"  // Foundations
+    0: "#171717",
+    1: "#0070f3",
+    2: "#7928ca",
+    3: "#0891b2",
+    4: "#29bc9b"
+  }};
+  const LAYER_COLORS_DARK = {{
+    0: "#ededed",
+    1: "#3291ff",
+    2: "#a78bfa",
+    3: "#50e3c2",
+    4: "#f5a623"
   }};
   const LAYER_NAMES = {{
     0: "Entry / CLI",
@@ -457,6 +506,10 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
   let viewBoxState = {{ x: 0, y: 0, scale: 1 }};
   let isPanning = false, panStart = {{ x: 0, y: 0 }};
 
+  function layerColor(idx) {{
+    const isDark = document.documentElement.getAttribute("data-theme") === "blueprint";
+    return (isDark ? LAYER_COLORS_DARK : LAYER_COLORS)[idx] || "#0070f3";
+  }}
   function esc(s) {{
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -475,7 +528,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     (DATA.meta.version ? "v" + DATA.meta.version + " · " : "") + DATA.meta.enrichment_mode;
   const cycBadge = document.getElementById("cycleBadge");
   if (DATA.cycles.length === 0) {{
-    cycBadge.textContent = "0 Import Cycles (DAG)";
+    cycBadge.textContent = "0 Cycles · DAG";
     cycBadge.className = "badge ok";
   }} else {{
     cycBadge.textContent = DATA.cycles.length + " Cycle(s)";
@@ -483,9 +536,16 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
   }}
 
   // Theme toggle
-  document.getElementById("themeBtn").addEventListener("click", () => {{
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", () => {{
     const cur = document.documentElement.getAttribute("data-theme");
-    document.documentElement.setAttribute("data-theme", cur === "blueprint" ? "paper" : "blueprint");
+    const nxt = cur === "paper" ? "blueprint" : "paper";
+    document.documentElement.setAttribute("data-theme", nxt);
+    themeBtn.textContent = nxt === "paper" ? "Dark Mode" : "Light Mode";
+    renderLayerFilters();
+    renderArchGraph();
+    renderMetrics();
+    if (selectedMod) renderInspector(selectedMod);
   }});
 
   // Tab switching
@@ -512,7 +572,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     [0, 1, 2, 3, 4].forEach(idx => {{
       if (!present.has(idx)) return;
       const active = activeLayers.has(idx) ? "active" : "";
-      html += `<button class="pill ${{active}}" data-layer="${{idx}}"><span class="dot" style="background:${{LAYER_COLORS[idx]}}"></span>${{LAYER_NAMES[idx]}}</button>`;
+      html += `<button class="pill ${{active}}" data-layer="${{idx}}"><span class="dot" style="background:${{layerColor(idx)}}"></span>${{LAYER_NAMES[idx]}}</button>`;
     }});
     box.innerHTML = html;
     box.querySelectorAll(".pill").forEach(p => {{
@@ -526,7 +586,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     }});
   }}
 
-  // Architecture SVG Layout (Layered Sugiyama-style columns)
+  // Architecture SVG Layout
   function renderArchGraph() {{
     const vp = document.getElementById("archViewport");
     const visibleIds = MOD_IDS.filter(id => activeLayers.has(MODULES[id].layer_index));
@@ -534,7 +594,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     [0, 1, 2, 3, 4].forEach(l => cols.set(l, []));
     visibleIds.forEach(id => cols.get(MODULES[id].layer_index).push(id));
 
-    const colW = 240, colGap = 72, nodeH = 74, rowGap = 24, padX = 48, padY = 82;
+    const colW = 242, colGap = 72, nodeH = 74, rowGap = 22, padX = 48, padY = 86;
     const pos = {{}};
     let colIdx = 0;
     let maxW = 600, maxH = 420;
@@ -562,15 +622,15 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const hasSel = Boolean(selectedMod && pos[selectedMod]);
 
     let svg = "";
-    // Column headers
     colHeaders.forEach(ch => {{
-      svg += `<g transform="translate(${{ch.x}}, 48)">
-        <rect x="0" y="0" width="${{colW}}" height="24" rx="5" fill="var(--bg-elev)" stroke="${{LAYER_COLORS[ch.layer]}}" stroke-opacity="0.6"/>
-        <text x="10" y="16" font-size="11" font-weight="700" fill="${{LAYER_COLORS[ch.layer]}}">${{esc(LAYER_NAMES[ch.layer])}} (${{ch.count}})</text>
+      const lc = layerColor(ch.layer);
+      svg += `<g transform="translate(${{ch.x}}, 52)">
+        <rect x="0" y="0" width="${{colW}}" height="24" rx="6" fill="var(--bg-elev)" stroke="var(--border)"/>
+        <circle cx="12" cy="12" r="3.5" fill="${{lc}}"/>
+        <text x="22" y="16" font-size="11" font-weight="600" fill="var(--ink)" class="mono">${{esc(LAYER_NAMES[ch.layer].toUpperCase())}} (${{ch.count}})</text>
       </g>`;
     }});
 
-    // Edges
     DATA.module_edges.forEach(e => {{
       const s = pos[e.source], t = pos[e.target];
       if (!s || !t) return;
@@ -599,22 +659,21 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
       svg += `<path class="${{cls}}" d="${{d}}" marker-end="${{marker}}"></path>`;
     }});
 
-    // Nodes
     visibleIds.forEach(id => {{
       const m = MODULES[id];
       const p = pos[id];
       const shortName = id.split(".").slice(-1)[0];
-      const color = LAYER_COLORS[m.layer_index] || "#60a5fa";
+      const color = layerColor(m.layer_index);
       let cls = "node-card";
       if (id === selectedMod) cls += " selected";
       else if (hasSel && !selOut.has(id) && !selIn.has(id)) cls += " dimmed";
 
       svg += `<g class="${{cls}}" data-mod="${{esc(id)}}" transform="translate(${{p.x}}, ${{p.y}})">
         <rect class="box" width="${{p.w}}" height="${{p.h}}"></rect>
-        <rect x="0" y="0" width="5" height="${{p.h}}" rx="2" fill="${{color}}"></rect>
-        <text x="14" y="23" font-size="13" font-weight="700" fill="var(--ink)">${{esc(shortName)}}</text>
-        <text x="14" y="40" font-size="10.5" fill="var(--ink-dim)" class="mono">${{esc(m.loc)}} LOC · CC ${{m.complexity_total}}</text>
-        <text x="14" y="58" font-size="10.5" fill="var(--ink-faint)">in:${{m.imported_by.length}} · out:${{m.internal_imports.length}} · cls:${{m.classes.length}} · fn:${{m.functions.length}}</text>
+        <rect x="0" y="0" width="4" height="${{p.h}}" rx="2" fill="${{color}}"></rect>
+        <text x="14" y="23" font-size="13" font-weight="600" letter-spacing="-0.02em" fill="var(--ink)">${{esc(shortName)}}</text>
+        <text x="14" y="41" font-size="11" fill="var(--ink-dim)" class="mono">${{esc(m.loc)}} LOC · CC ${{m.complexity_total}}</text>
+        <text x="14" y="59" font-size="10.5" fill="var(--ink-faint)" class="mono">in:${{m.imported_by.length}} · out:${{m.internal_imports.length}} · cls:${{m.classes.length}} · fn:${{m.functions.length}}</text>
       </g>`;
     }});
 
@@ -642,16 +701,15 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const rect = svgEl.getBoundingClientRect();
     const w = Number(vp.dataset.w || 900);
     const h = Number(vp.dataset.h || 500);
-    const scale = Math.min(1.05, Math.max(0.35, Math.min((rect.width - 24) / w, (rect.height - 24) / h)));
+    const scale = Math.min(1.02, Math.max(0.35, Math.min((rect.width - 28) / w, (rect.height - 28) / h)));
     viewBoxState = {{
       scale,
-      x: Math.max(10, (rect.width - w * scale) * 0.5),
-      y: Math.max(10, (rect.height - h * scale) * 0.5)
+      x: Math.max(12, (rect.width - w * scale) * 0.5),
+      y: Math.max(12, (rect.height - h * scale) * 0.5)
     }};
     applyTransform();
   }}
 
-  // Pan & Zoom handlers
   const archSvg = document.getElementById("archSvg");
   archSvg.addEventListener("wheel", ev => {{
     ev.preventDefault();
@@ -697,7 +755,6 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     }}
   }});
 
-  // Inspector Drawer
   function selectModule(modId) {{
     if (!MODULES[modId]) return;
     selectedMod = modId;
@@ -709,7 +766,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const m = MODULES[modId];
     const insp = document.getElementById("inspector");
     if (!m) {{ insp.innerHTML = "<p>Select a module to inspect.</p>"; return; }}
-    const color = LAYER_COLORS[m.layer_index] || "#60a5fa";
+    const color = layerColor(m.layer_index);
 
     const depsHtml = m.internal_imports.length
       ? m.internal_imports.map(d => `<span class="chip" data-jump-mod="${{esc(d)}}">${{esc(d)}}</span>`).join("")
@@ -809,26 +866,25 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const midY = Math.round(totalH * 0.5 - 38);
 
     let svg = `
-      <text x="${{leftX}}" y="26" font-size="11" font-weight="700" fill="var(--ink-faint)">CALLERS (${{callers.length}})</text>
-      <text x="${{midX}}" y="26" font-size="11" font-weight="700" fill="var(--accent)">FOCUSED SYMBOL</text>
-      <text x="${{rightX}}" y="26" font-size="11" font-weight="700" fill="var(--ink-faint)">CALLEES (${{callees.length}})</text>
+      <text x="${{leftX}}" y="26" font-size="11" font-weight="500" class="mono" fill="var(--ink-faint)">CALLERS (${{callers.length}})</text>
+      <text x="${{midX}}" y="26" font-size="11" font-weight="600" class="mono" fill="var(--accent)">FOCUSED SYMBOL</text>
+      <text x="${{rightX}}" y="26" font-size="11" font-weight="500" class="mono" fill="var(--ink-faint)">CALLEES (${{callees.length}})</text>
     `;
 
-    // Focus box
     svg += `<g transform="translate(${{midX}}, ${{midY}})">
-      <rect width="${{colW}}" height="78" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"></rect>
-      <text x="12" y="24" font-size="13" font-weight="800" fill="var(--ink)">${{esc(sym.name)}}</text>
+      <rect width="${{colW}}" height="78" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>
+      <text x="12" y="24" font-size="13" font-weight="600" fill="var(--ink)">${{esc(sym.name)}}</text>
       <text x="12" y="42" font-size="10.5" fill="var(--ink-dim)" class="mono">${{esc(sym.module)}}:L${{sym.line}}</text>
-      <text x="12" y="60" font-size="10.5" fill="var(--ink-faint)">${{esc(sym.kind)}} · CC ${{sym.complexity}}</text>
+      <text x="12" y="60" font-size="10.5" fill="var(--ink-faint)" class="mono">${{esc(sym.kind)}} · CC ${{sym.complexity}}</text>
     </g>`;
 
     callers.forEach((cid, idx) => {{
       const y = 44 + idx * (h + gap);
       const c = SYMBOLS[cid];
-      svg += `<path d="M ${{leftX + colW}} ${{y + h/2}} C ${{leftX + colW + 32}} ${{y + h/2}}, ${{midX - 32}} ${{midY + 39}}, ${{midX}} ${{midY + 39}}" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#carrow)"></path>`;
+      svg += `<path d="M ${{leftX + colW}} ${{y + h/2}} C ${{leftX + colW + 32}} ${{y + h/2}}, ${{midX - 32}} ${{midY + 39}}, ${{midX}} ${{midY + 39}}" fill="none" stroke="var(--violet)" stroke-width="1.5" marker-end="url(#carrow)"></path>`;
       svg += `<g class="node-card" data-call-sym="${{esc(cid)}}" transform="translate(${{leftX}}, ${{y}})">
         <rect class="box" width="${{colW}}" height="${{h}}"></rect>
-        <text x="10" y="22" font-size="12" font-weight="700" fill="var(--ink)">${{esc(c.name)}}</text>
+        <text x="10" y="22" font-size="12" font-weight="600" fill="var(--ink)">${{esc(c.name)}}</text>
         <text x="10" y="39" font-size="10" fill="var(--ink-dim)" class="mono">${{esc(c.module)}}:L${{c.line}}</text>
       </g>`;
     }});
@@ -836,10 +892,10 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     callees.forEach((tid, idx) => {{
       const y = 44 + idx * (h + gap);
       const t = SYMBOLS[tid];
-      svg += `<path d="M ${{midX + colW}} ${{midY + 39}} C ${{midX + colW + 32}} ${{midY + 39}}, ${{rightX - 32}} ${{y + h/2}}, ${{rightX}} ${{y + h/2}}" fill="none" stroke="var(--cyan)" stroke-width="1.6" marker-end="url(#carrow)"></path>`;
+      svg += `<path d="M ${{midX + colW}} ${{midY + 39}} C ${{midX + colW + 32}} ${{midY + 39}}, ${{rightX - 32}} ${{y + h/2}}, ${{rightX}} ${{y + h/2}}" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#carrow)"></path>`;
       svg += `<g class="node-card" data-call-sym="${{esc(tid)}}" transform="translate(${{rightX}}, ${{y}})">
         <rect class="box" width="${{colW}}" height="${{h}}"></rect>
-        <text x="10" y="22" font-size="12" font-weight="700" fill="var(--ink)">${{esc(t.name)}}</text>
+        <text x="10" y="22" font-size="12" font-weight="600" fill="var(--ink)">${{esc(t.name)}}</text>
         <text x="10" y="39" font-size="10" fill="var(--ink-dim)" class="mono">${{esc(t.module)}}:L${{t.line}}</text>
       </g>`;
     }});
@@ -871,7 +927,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
 
     const readHtml = (DATA.reading_order || []).map(r => `
       <tr style="cursor:pointer;" data-read-mod="${{esc(r.module_id)}}">
-        <td><b>#${{r.step}}</b></td>
+        <td class="mono"><b>#${{r.step}}</b></td>
         <td class="mono">${{esc(r.module_id)}}</td>
         <td><span class="badge">${{esc(r.layer)}}</span></td>
         <td class="mono">${{r.loc}}</td>
@@ -883,9 +939,9 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
         <div class="kpi"><div class="kpi-label">Modules</div><div class="kpi-val">${{s.modules}}</div></div>
         <div class="kpi"><div class="kpi-label">Lines of Code</div><div class="kpi-val">${{s.total_loc}}</div></div>
         <div class="kpi"><div class="kpi-label">Classes</div><div class="kpi-val">${{s.classes}}</div></div>
-        <div class="kpi"><div class="kpi-label">Functions / Methods</div><div class="kpi-val">${{s.functions}}</div></div>
-        <div class="kpi"><div class="kpi-label">Dependency Edges</div><div class="kpi-val">${{s.internal_edges}}</div></div>
-        <div class="kpi"><div class="kpi-label">Test Functions</div><div class="kpi-val">${{s.test_functions}}</div></div>
+        <div class="kpi"><div class="kpi-label">Functions</div><div class="kpi-val">${{s.functions}}</div></div>
+        <div class="kpi"><div class="kpi-label">Dep Edges</div><div class="kpi-val">${{s.internal_edges}}</div></div>
+        <div class="kpi"><div class="kpi-label">Tests</div><div class="kpi-val">${{s.test_functions}}</div></div>
       </div>
       <div class="section-card">
         <h2>Executive Overview</h2>
@@ -921,20 +977,20 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const maxCC = Math.max(1, ...modsByCC.map(m => m.complexity_total));
     const maxLOC = Math.max(1, ...modsByCC.map(m => m.loc));
 
-    const barH = 26, rowH = 34, labelW = 210, chartW = 540;
+    const rowH = 34, labelW = 210, chartW = 540;
     const svgH = modsByCC.length * rowH + 24;
     let bars = "";
     modsByCC.forEach((m, idx) => {{
       const y = 12 + idx * rowH;
       const ccW = Math.max(4, Math.round((m.complexity_total / maxCC) * chartW));
       const locW = Math.max(4, Math.round((m.loc / maxLOC) * chartW));
-      const color = LAYER_COLORS[m.layer_index] || "#60a5fa";
+      const color = layerColor(m.layer_index);
       bars += `<g style="cursor:pointer;" data-m-mod="${{esc(m.module_id)}}">
         <text x="${{labelW - 10}}" y="${{y + 16}}" text-anchor="end" font-size="11.5" fill="var(--ink)" class="mono">${{esc(m.module_id)}}</text>
         <rect x="${{labelW}}" y="${{y + 2}}" width="${{ccW}}" height="11" rx="3" fill="${{color}}"></rect>
-        <text x="${{labelW + ccW + 6}}" y="${{y + 11}}" font-size="10.5" fill="var(--ink-dim)">CC ${{m.complexity_total}}</text>
+        <text x="${{labelW + ccW + 6}}" y="${{y + 11}}" font-size="10.5" fill="var(--ink-dim)" class="mono">CC ${{m.complexity_total}}</text>
         <rect x="${{labelW}}" y="${{y + 15}}" width="${{locW}}" height="7" rx="2" fill="var(--border-strong)"></rect>
-        <text x="${{labelW + locW + 6}}" y="${{y + 22}}" font-size="10" fill="var(--ink-faint)">${{m.loc}} LOC</text>
+        <text x="${{labelW + locW + 6}}" y="${{y + 22}}" font-size="10" fill="var(--ink-faint)" class="mono">${{m.loc}} LOC</text>
       </g>`;
     }});
 

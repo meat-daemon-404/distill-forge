@@ -1,9 +1,8 @@
 """Multi-Repo Explore Lab Portal Generator (Module B extension).
 
-Runs read-only static AST + dependency/call-graph analysis across multiple
-repositories, builds individual zero-CDN anatomy HTMLs for each repository, and
-compiles a unified zero-CDN interactive HTML5/SVG Explore Lab Portal
-(`explore-lab-portal.html`) with:
+Styled after Vercel's developer-documentation design system (see DESIGN.md):
+- Stark monochrome Light (`paper`) & Dark (`blueprint`) themes with 1px hairline
+  structural grids, subtle stacked shadows, and Develop/Preview/Ship top accent line.
 - Lab-wide KPI strip & cross-repo comparison matrix
 - Cross-repo instant symbol/module search (`/`)
 - Interactive inline Architecture Graph & Module Inspector switcher across all repos
@@ -41,192 +40,243 @@ def render_portal_html(portal_data: dict[str, Any]) -> str:
     data_json = _safe_json_for_script(portal_data)
 
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="blueprint">
+<html lang="en" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <style>
-:root, [data-theme="blueprint"] {{
-  --bg: #0b0f14;
-  --bg-elev: #121821;
-  --bg-card: #161e29;
-  --bg-hover: #1d2735;
-  --border: #263244;
-  --border-strong: #394b66;
-  --ink: #e7edf5;
-  --ink-dim: #94a3b8;
-  --ink-faint: #64748b;
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --cyan: #38bdf8;
-  --emerald: #34d399;
-  --rose: #fb7185;
-  --cobalt: #60a5fa;
-  --grid-dot: rgba(148, 163, 184, 0.10);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}}
-[data-theme="paper"] {{
-  --bg: #f6f3ec;
-  --bg-elev: #fbf9f5;
+:root, [data-theme="paper"] {{
+  --bg: #fafafa;
+  --bg-elev: #ffffff;
   --bg-card: #ffffff;
-  --bg-hover: #f1ece1;
-  --border: #dcd4c4;
-  --border-strong: #b9ad97;
-  --ink: #1e242b;
-  --ink-dim: #525d6a;
-  --ink-faint: #7c8794;
-  --accent: #c2410c;
-  --accent-soft: rgba(194, 65, 12, 0.10);
-  --cyan: #0369a1;
-  --emerald: #047857;
-  --rose: #be123c;
-  --cobalt: #1d4ed8;
-  --grid-dot: rgba(30, 36, 43, 0.08);
-  --shadow: 0 8px 24px rgba(30, 36, 43, 0.09);
+  --bg-soft: #f5f5f5;
+  --bg-hover: #f5f5f5;
+  --border: #ebebeb;
+  --border-strong: #c9c9c9;
+  --ink: #171717;
+  --ink-dim: #4d4d4d;
+  --ink-faint: #888888;
+  --primary: #171717;
+  --on-primary: #ffffff;
+  --accent: #0070f3;
+  --accent-soft: #eef6ff;
+  --cyan: #0891b2;
+  --violet: #7928ca;
+  --rose: #e00;
+  --grid-dot: rgba(23, 23, 23, 0.08);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px #ebebeb;
+}}
+[data-theme="blueprint"] {{
+  --bg: #000000;
+  --bg-elev: #0a0a0a;
+  --bg-card: #111111;
+  --bg-soft: #171717;
+  --bg-hover: #1a1a1a;
+  --border: #262626;
+  --border-strong: #404040;
+  --ink: #ededed;
+  --ink-dim: #a1a1a1;
+  --ink-faint: #666666;
+  --primary: #ededed;
+  --on-primary: #000000;
+  --accent: #3291ff;
+  --accent-soft: rgba(0, 112, 243, 0.16);
+  --cyan: #50e3c2;
+  --violet: #a78bfa;
+  --rose: #ff4d4d;
+  --grid-dot: rgba(255, 255, 255, 0.09);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px #262626;
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px #333333;
 }}
 * {{ box-sizing: border-box; }}
+::selection {{ background: var(--primary); color: var(--on-primary); }}
 html, body {{
   margin: 0; padding: 0; min-height: 100%;
   background: var(--bg); color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  font-family: "Geist", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-feature-settings: "ss01", "ss02";
   font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }}
 code, .mono {{
-  font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }}
 header.topbar {{
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  padding: 10px 22px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+  padding: 11px 24px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+}}
+header.topbar::before {{
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #007cf0, #00dfd8, #7928ca, #ff0080, #f5a623);
 }}
 .brand {{ display: flex; align-items: center; gap: 10px; }}
 .brand-mark {{
-  width: 30px; height: 30px; border-radius: 7px;
-  background: var(--accent-soft); border: 1px solid var(--accent);
-  display: grid; place-items: center; color: var(--accent); font-weight: 800; font-size: 13px;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--primary); color: var(--on-primary);
+  display: grid; place-items: center; font-weight: 600; font-size: 12px; letter-spacing: -0.04em;
 }}
-.brand-title {{ font-weight: 800; font-size: 15.5px; letter-spacing: -0.01em; }}
+.brand-title {{ font-weight: 600; font-size: 15.5px; letter-spacing: -0.03em; }}
 .badge {{
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-  border: 1px solid var(--border); background: var(--bg-card); color: var(--ink-dim);
+  padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 500;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink-dim);
   white-space: nowrap;
 }}
-.badge.ok {{ border-color: var(--emerald); color: var(--emerald); }}
-.badge.warn {{ border-color: var(--rose); color: var(--rose); }}
-.badge.accent {{ border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }}
+.badge.ok {{ border-color: rgba(0, 112, 243, 0.35); color: var(--accent); background: var(--accent-soft); }}
+.badge.warn {{ border-color: rgba(238, 0, 0, 0.35); color: var(--rose); }}
+.badge.accent {{ border-color: var(--border-strong); color: var(--ink); background: var(--bg-card); }}
 .topbar-right {{ display: flex; align-items: center; gap: 10px; }}
 .search-box {{ position: relative; }}
 .search-box input {{
-  width: 260px; padding: 6px 28px 6px 10px; border-radius: 6px;
-  border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; outline: none;
+  width: 260px; height: 32px; padding: 0 28px 0 10px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  font-size: 12.5px; outline: none; transition: border-color 0.14s;
 }}
-.search-box input:focus {{ border-color: var(--accent); }}
+.search-box input:focus {{ border-color: var(--border-strong); }}
 .search-kbd {{
-  position: absolute; right: 8px; top: 6px; font-size: 10px; color: var(--ink-faint);
-  border: 1px solid var(--border); padding: 0 4px; border-radius: 3px;
+  position: absolute; right: 8px; top: 7px; font-size: 10px; color: var(--ink-faint);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  border: 1px solid var(--border); padding: 0 4px; border-radius: 4px;
+  background: var(--bg-elev);
 }}
 .search-results {{
-  position: absolute; top: 36px; right: 0; width: 420px; max-height: 380px; overflow-y: auto;
-  background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 8px;
-  box-shadow: var(--shadow); display: none; z-index: 50;
+  position: absolute; top: 38px; right: 0; width: 420px; max-height: 380px; overflow-y: auto;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow-pop); display: none; z-index: 50;
 }}
 .search-results.open {{ display: block; }}
-.sr-item {{ padding: 8px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }}
+.sr-item {{ padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }}
 .sr-item:hover {{ background: var(--bg-hover); }}
 .btn {{
-  padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border);
+  height: 30px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--border);
   background: var(--bg-card); color: var(--ink); cursor: pointer;
-  font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background 0.14s, border-color 0.14s; white-space: nowrap;
 }}
-.btn:hover {{ background: var(--bg-hover); border-color: var(--border-strong); }}
-.btn.primary {{ background: var(--accent); color: #0b0f14; border-color: var(--accent); }}
-[data-theme="paper"] .btn.primary {{ color: #ffffff; }}
+.btn:hover {{ background: var(--bg-soft); border-color: var(--border-strong); }}
+.btn.primary {{ background: var(--primary); color: var(--on-primary); border-color: var(--primary); }}
+.btn.primary:hover {{ opacity: 0.88; }}
 
-.container {{ max-width: 1380px; margin: 0 auto; padding: 20px 22px 48px; }}
+.container {{ max-width: 1380px; margin: 0 auto; padding: 22px 24px 56px; }}
+.hero-strip {{
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  margin-bottom: 18px; flex-wrap: wrap;
+}}
+.hero-eyebrow {{
+  font-size: 11.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em;
+  font-family: "Geist Mono", ui-monospace, monospace; margin-bottom: 4px;
+}}
+.hero-title {{
+  margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.15;
+}}
 .kpi-grid {{
   display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px; margin-bottom: 18px;
+  gap: 1px; margin-bottom: 20px;
+  background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
 }}
 .kpi {{
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 8px; padding: 12px 14px;
+  background: var(--bg-card); padding: 14px 16px;
 }}
-.kpi-label {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }}
-.kpi-val {{ font-size: 22px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }}
+.kpi-label {{
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint);
+  font-family: "Geist Mono", ui-monospace, monospace;
+}}
+.kpi-val {{
+  font-size: 22px; font-weight: 600; letter-spacing: -0.03em; margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}}
 
 .repo-cards {{
   display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 12px; margin-bottom: 20px;
 }}
 .repo-card {{
-  background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-  padding: 14px 16px; cursor: pointer; transition: border-color 0.15s, transform 0.12s;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 15px 16px; cursor: pointer; box-shadow: var(--shadow);
+  transition: border-color 0.14s, background 0.14s;
   display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
 }}
-.repo-card:hover {{ border-color: var(--border-strong); transform: translateY(-1px); }}
+.repo-card:hover {{ border-color: var(--border-strong); }}
 .repo-card.active {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
-.repo-card h3 {{ margin: 0; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
-.repo-desc {{ font-size: 12px; color: var(--ink-dim); margin: 4px 0 0; min-height: 36px; }}
+.repo-card h3 {{
+  margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.02em;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}}
+.repo-desc {{ font-size: 12px; color: var(--ink-dim); margin: 4px 0 0; min-height: 36px; line-height: 1.45; }}
 .repo-stats-row {{
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-  border-top: 1px solid var(--border); padding-top: 8px; font-size: 11px;
+  border-top: 1px solid var(--border); padding-top: 10px; font-size: 11px;
 }}
-.repo-stats-row div b {{ display: block; font-size: 13px; color: var(--ink); }}
-.repo-stats-row div span {{ color: var(--ink-faint); }}
+.repo-stats-row div b {{
+  display: block; font-size: 13.5px; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}}
+.repo-stats-row div span {{ color: var(--ink-faint); font-family: "Geist Mono", ui-monospace, monospace; font-size: 10px; }}
 
 .explorer-shell {{
-  display: grid; grid-template-columns: 1fr 360px;
-  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  display: grid; grid-template-columns: 1fr 370px;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
   background: var(--bg-elev); min-height: 540px; margin-bottom: 20px;
+  box-shadow: var(--shadow);
 }}
 .explorer-canvas-pane {{
-  position: relative;
+  position: relative; background-color: var(--bg);
   background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 20px 20px;
   min-height: 540px;
 }}
 .explorer-header {{
-  position: absolute; top: 10px; left: 12px; right: 12px;
+  position: absolute; top: 12px; left: 12px; right: 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   pointer-events: none; z-index: 10;
 }}
 .toolbar-pill {{
   pointer-events: auto; background: var(--bg-elev); border: 1px solid var(--border);
-  padding: 6px 10px; border-radius: 8px; box-shadow: var(--shadow);
+  padding: 5px 9px; border-radius: 8px; box-shadow: var(--shadow);
   display: flex; align-items: center; gap: 8px;
 }}
 .explorer-inspector {{
-  border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; max-height: 600px;
+  border-left: 1px solid var(--border); padding: 18px; overflow-y: auto; max-height: 600px;
+  background: var(--bg-elev);
 }}
 svg.canvas {{ width: 100%; height: 540px; display: block; cursor: grab; }}
 svg.canvas:active {{ cursor: grabbing; }}
 .node-card {{ cursor: pointer; }}
-.node-card rect.box {{ rx: 7; ry: 7; fill: var(--bg-card); stroke: var(--border-strong); stroke-width: 1.5; }}
-.node-card.selected rect.box {{ stroke: var(--accent); stroke-width: 2.5; }}
-.node-card.dimmed {{ opacity: 0.22; }}
-.edge-path {{ fill: none; stroke: var(--border-strong); stroke-width: 1.4; opacity: 0.6; }}
-.edge-path.out {{ stroke: var(--cyan); stroke-width: 2.2; opacity: 1; }}
-.edge-path.in {{ stroke: var(--accent); stroke-width: 2.2; opacity: 1; }}
+.node-card rect.box {{ rx: 8; ry: 8; fill: var(--bg-card); stroke: var(--border-strong); stroke-width: 1.2; }}
+.node-card:hover rect.box {{ stroke: var(--ink); stroke-width: 1.6; }}
+.node-card.selected rect.box {{ stroke: var(--accent); stroke-width: 2.2; }}
+.node-card.dimmed {{ opacity: 0.20; }}
+.edge-path {{ fill: none; stroke: var(--border-strong); stroke-width: 1.3; opacity: 0.72; }}
+.edge-path.out {{ stroke: var(--accent); stroke-width: 2.2; opacity: 1; }}
+.edge-path.in {{ stroke: var(--violet); stroke-width: 2.2; opacity: 1; }}
 .edge-path.dimmed {{ opacity: 0.08; }}
 
 .section-card {{
   background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
+  border-radius: 8px; padding: 18px 20px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
 }}
-.section-card h2 {{ margin: 0 0 10px; font-size: 15px; }}
-table.data-table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
+.section-card h2 {{ margin: 0 0 12px; font-size: 16px; font-weight: 600; letter-spacing: -0.025em; }}
+table.data-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
 table.data-table th, table.data-table td {{
-  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top;
+  text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top;
 }}
-table.data-table th {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }}
+table.data-table th {{
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint);
+  font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500; background: var(--bg-soft);
+}}
 table.data-table tr:hover td {{ background: var(--bg-hover); }}
 .chip {{
-  display: inline-block; padding: 2px 7px; margin: 2px; border-radius: 5px;
-  font-size: 11px; border: 1px solid var(--border); background: var(--bg-card); cursor: pointer;
+  display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 6px;
+  font-size: 11.5px; font-family: "Geist Mono", ui-monospace, monospace;
+  border: 1px solid var(--border); background: var(--bg); cursor: pointer;
 }}
-.chip:hover {{ border-color: var(--accent); color: var(--accent); }}
+.chip:hover {{ border-color: var(--ink); background: var(--bg-soft); }}
 @media (max-width: 980px) {{
   .explorer-shell {{ grid-template-columns: 1fr; }}
   .explorer-inspector {{ border-left: none; border-top: 1px solid var(--border); }}
@@ -247,11 +297,18 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
       <span class="search-kbd">/</span>
       <div class="search-results" id="portalSearchResults"></div>
     </div>
-    <button class="btn" id="themeBtn">Theme</button>
+    <button class="btn" id="themeBtn">Dark Mode</button>
   </div>
 </header>
 
 <div class="container">
+  <div class="hero-strip">
+    <div>
+      <div class="hero-eyebrow">DISTILL-FORGE · OFFLINE CODEBASE ANATOMY</div>
+      <h1 class="hero-title">Explore Lab Architecture Atlas.</h1>
+    </div>
+    <div style="font-size:12.5px;color:var(--ink-dim);">Zero-CDN static AST dependency graphs, test coverage maps &amp; standalone DeepWiki sites.</div>
+  </div>
   <div class="kpi-grid" id="labKpis"></div>
   <div class="repo-cards" id="repoCards"></div>
 
@@ -259,7 +316,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     <div class="explorer-canvas-pane">
       <div class="explorer-header">
         <div class="toolbar-pill">
-          <span style="font-size:12px;font-weight:700;" id="activeRepoLabel"></span>
+          <span style="font-size:12px;font-weight:600;" id="activeRepoLabel"></span>
           <a class="btn primary" id="openFullAnatomyLink" href="#" target="_blank" rel="noopener">Open Full DeepWiki HTML</a>
         </div>
         <div class="toolbar-pill">
@@ -274,10 +331,10 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
             <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"></path>
           </marker>
           <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)"></path>
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
           </marker>
           <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--violet)"></path>
           </marker>
         </defs>
         <g id="portalViewport"></g>
@@ -313,7 +370,10 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
   const PORTAL = JSON.parse(document.getElementById("portal-data").textContent);
   const REPOS = PORTAL.repos || [];
   const LAYER_COLORS = {{
-    0: "#f59e0b", 1: "#38bdf8", 2: "#60a5fa", 3: "#a78bfa", 4: "#34d399"
+    0: "#171717", 1: "#0070f3", 2: "#7928ca", 3: "#0891b2", 4: "#29bc9b"
+  }};
+  const LAYER_COLORS_DARK = {{
+    0: "#ededed", 1: "#3291ff", 2: "#a78bfa", 3: "#50e3c2", 4: "#f5a623"
   }};
   const LAYER_NAMES = {{
     0: "Entry / CLI", 1: "Orchestration", 2: "Core Engines", 3: "Adapters & I/O", 4: "Foundations"
@@ -324,33 +384,48 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
   let viewState = {{ x: 0, y: 0, scale: 1 }};
   let panning = false, panStart = {{ x: 0, y: 0 }};
 
+  function layerColor(idx) {{
+    const isDark = document.documentElement.getAttribute("data-theme") === "blueprint";
+    return (isDark ? LAYER_COLORS_DARK : LAYER_COLORS)[idx] || "#0070f3";
+  }}
   function esc(s) {{
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }}
 
-  document.getElementById("themeBtn").addEventListener("click", () => {{
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", () => {{
     const cur = document.documentElement.getAttribute("data-theme");
-    document.documentElement.setAttribute("data-theme", cur === "blueprint" ? "paper" : "blueprint");
+    const nxt = cur === "paper" ? "blueprint" : "paper";
+    document.documentElement.setAttribute("data-theme", nxt);
+    themeBtn.textContent = nxt === "paper" ? "Dark Mode" : "Light Mode";
+    renderGraph();
+    renderInspector();
   }});
 
   document.getElementById("repoCountBadge").textContent = REPOS.length + " Repositories";
   document.getElementById("generatedBadge").textContent = PORTAL.meta.generated_at;
 
-  // Lab-wide KPIs
   const tot = PORTAL.totals;
   document.getElementById("labKpis").innerHTML = [
     ["Repositories", REPOS.length],
     ["Total Modules", tot.modules],
     ["Total LOC", tot.total_loc.toLocaleString()],
     ["Classes", tot.classes],
-    ["Functions / Methods", tot.functions],
-    ["Dependency Edges", tot.internal_edges],
+    ["Functions", tot.functions],
+    ["Dep Edges", tot.internal_edges],
     ["Import Cycles", tot.cycles],
     ["Test Functions", tot.test_functions]
   ].map(([k, v]) => `<div class="kpi"><div class="kpi-label">${{k}}</div><div class="kpi-val">${{v}}</div></div>`).join("");
 
+  function shortDesc(txt, maxLen) {{
+    const s = String(txt || "").trim();
+    if (s.length <= maxLen) return s;
+    const cut = s.slice(0, maxLen - 1);
+    const sp = cut.lastIndexOf(" ");
+    return (sp > maxLen * 0.6 ? cut.slice(0, sp) : cut).trim() + "…";
+  }}
   function renderRepoCards() {{
     document.getElementById("repoCards").innerHTML = REPOS.map((r, i) => {{
       const s = r.ir.meta.stats;
@@ -361,13 +436,13 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
         <div class="repo-card ${{i === activeRepoIdx ? "active" : ""}}" data-repo-idx="${{i}}">
           <div>
             <h3><span class="mono">${{esc(r.name)}}</span>${{cycBadge}}</h3>
-            <p class="repo-desc">${{esc((r.ir.meta.description || "").slice(0, 110))}}</p>
+            <p class="repo-desc">${{esc(shortDesc(r.ir.meta.description, 105))}}</p>
           </div>
           <div class="repo-stats-row">
-            <div><b>${{s.modules}}</b><span>Mods</span></div>
+            <div><b>${{s.modules}}</b><span>MODS</span></div>
             <div><b>${{s.total_loc}}</b><span>LOC</span></div>
-            <div><b>${{s.functions}}</b><span>Funcs</span></div>
-            <div><b>${{s.test_functions}}</b><span>Tests</span></div>
+            <div><b>${{s.functions}}</b><span>FUNCS</span></div>
+            <div><b>${{s.test_functions}}</b><span>TESTS</span></div>
           </div>
         </div>`;
     }}).join("");
@@ -451,9 +526,11 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
 
     let svg = "";
     headers.forEach(ch => {{
+      const lc = layerColor(ch.layer);
       svg += `<g transform="translate(${{ch.x}}, 36)">
-        <rect width="${{colW}}" height="22" rx="4" fill="var(--bg-elev)" stroke="${{LAYER_COLORS[ch.layer]}}" stroke-opacity="0.6"></rect>
-        <text x="8" y="15" font-size="10.5" font-weight="700" fill="${{LAYER_COLORS[ch.layer]}}">${{esc(LAYER_NAMES[ch.layer])}} (${{ch.count}})</text>
+        <rect width="${{colW}}" height="22" rx="5" fill="var(--bg-elev)" stroke="var(--border)"></rect>
+        <circle cx="11" cy="11" r="3" fill="${{lc}}"></circle>
+        <text x="20" y="15" font-size="10.5" font-weight="600" fill="var(--ink)" class="mono">${{esc(LAYER_NAMES[ch.layer].toUpperCase())}} (${{ch.count}})</text>
       </g>`;
     }});
 
@@ -483,16 +560,16 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     ids.forEach(id => {{
       const m = mods[id], p = pos[id];
       const shortName = id.split(".").slice(-1)[0];
-      const color = LAYER_COLORS[m.layer_index] || "#60a5fa";
+      const color = layerColor(m.layer_index);
       let cls = "node-card";
       if (id === selectedMod) cls += " selected";
       else if (hasSel && !selOut.has(id) && !selIn.has(id)) cls += " dimmed";
       svg += `<g class="${{cls}}" data-mod="${{esc(id)}}" transform="translate(${{p.x}}, ${{p.y}})">
         <rect class="box" width="${{p.w}}" height="${{p.h}}"></rect>
-        <rect width="5" height="${{p.h}}" rx="2" fill="${{color}}"></rect>
-        <text x="12" y="22" font-size="12.5" font-weight="700" fill="var(--ink)">${{esc(shortName)}}</text>
-        <text x="12" y="38" font-size="10.5" fill="var(--ink-dim)" class="mono">${{m.loc}} LOC · CC ${{m.complexity_total}}</text>
-        <text x="12" y="54" font-size="10" fill="var(--ink-faint)">in:${{m.imported_by.length}} · out:${{m.internal_imports.length}} · tests:${{m.test_count}}</text>
+        <rect width="4" height="${{p.h}}" rx="2" fill="${{color}}"></rect>
+        <text x="12" y="22" font-size="12.5" font-weight="600" letter-spacing="-0.02em" fill="var(--ink)">${{esc(shortName)}}</text>
+        <text x="12" y="39" font-size="10.5" fill="var(--ink-dim)" class="mono">${{m.loc}} LOC · CC ${{m.complexity_total}}</text>
+        <text x="12" y="55" font-size="10" fill="var(--ink-faint)" class="mono">in:${{m.imported_by.length}} · out:${{m.internal_imports.length}} · tests:${{m.test_count}}</text>
       </g>`;
     }});
 
@@ -516,26 +593,26 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const m = repo.ir.modules[selectedMod];
     const insp = document.getElementById("portalInspector");
     if (!m) {{ insp.innerHTML = "<p>No module selected.</p>"; return; }}
-    const color = LAYER_COLORS[m.layer_index] || "#60a5fa";
+    const color = layerColor(m.layer_index);
     const deps = m.internal_imports.map(d => `<span class="chip" data-jmod="${{esc(d)}}">${{esc(d)}}</span>`).join("") || "<span style='color:var(--ink-faint);font-size:12px;'>None</span>";
     const rev = m.imported_by.map(d => `<span class="chip" data-jmod="${{esc(d)}}">${{esc(d)}}</span>`).join("") || "<span style='color:var(--ink-faint);font-size:12px;'>None</span>";
     const notes = (repo.ir.architecture_notes || []).slice(0, 3).map(n => `<li style="margin-bottom:4px;">${{esc(n)}}</li>`).join("");
 
     insp.innerHTML = `
       <span class="badge" style="border-color:${{color}};color:${{color}};">${{esc(m.layer)}}</span>
-      <h3 class="mono" style="margin:6px 0 2px;font-size:15px;word-break:break-all;">${{esc(m.module_id)}}</h3>
-      <div style="font-size:11px;color:var(--ink-faint);word-break:break-all;">${{esc(m.rel_path)}}</div>
+      <h3 class="mono" style="margin:6px 0 2px;font-size:15px;font-weight:600;word-break:break-all;">${{esc(m.module_id)}}</h3>
+      <div class="mono" style="font-size:11px;color:var(--ink-faint);word-break:break-all;">${{esc(m.rel_path)}}</div>
       <p style="font-size:12.5px;color:var(--ink-dim);margin:8px 0;">${{esc(m.summary)}}</p>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;">
-        <div class="kpi" style="padding:6px;text-align:center;"><b style="font-size:13px;">${{m.loc}}</b><div style="font-size:10px;color:var(--ink-faint);">LOC</div></div>
-        <div class="kpi" style="padding:6px;text-align:center;"><b style="font-size:13px;">${{m.complexity_total}}</b><div style="font-size:10px;color:var(--ink-faint);">CC</div></div>
-        <div class="kpi" style="padding:6px;text-align:center;"><b style="font-size:13px;">${{m.classes.length}}</b><div style="font-size:10px;color:var(--ink-faint);">Classes</div></div>
-        <div class="kpi" style="padding:6px;text-align:center;"><b style="font-size:13px;">${{m.functions.length}}</b><div style="font-size:10px;color:var(--ink-faint);">Funcs</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:10px 0;">
+        <div class="kpi" style="padding:7px 4px;text-align:center;"><b style="font-size:14px;font-weight:600;">${{m.loc}}</b><div class="mono" style="font-size:10px;color:var(--ink-faint);">LOC</div></div>
+        <div class="kpi" style="padding:7px 4px;text-align:center;"><b style="font-size:14px;font-weight:600;">${{m.complexity_total}}</b><div class="mono" style="font-size:10px;color:var(--ink-faint);">CC</div></div>
+        <div class="kpi" style="padding:7px 4px;text-align:center;"><b style="font-size:14px;font-weight:600;">${{m.classes.length}}</b><div class="mono" style="font-size:10px;color:var(--ink-faint);">CLS</div></div>
+        <div class="kpi" style="padding:7px 4px;text-align:center;"><b style="font-size:14px;font-weight:600;">${{m.functions.length}}</b><div class="mono" style="font-size:10px;color:var(--ink-faint);">FNS</div></div>
       </div>
-      <div style="margin-top:10px;"><b style="font-size:11px;color:var(--ink-faint);text-transform:uppercase;">Imports</b><div>${{deps}}</div></div>
-      <div style="margin-top:10px;"><b style="font-size:11px;color:var(--ink-faint);text-transform:uppercase;">Imported By</b><div>${{rev}}</div></div>
-      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
-        <b style="font-size:11px;color:var(--ink-faint);text-transform:uppercase;">Repo Architecture Notes</b>
+      <div style="margin-top:12px;"><b class="mono" style="font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;font-weight:500;">Imports</b><div>${{deps}}</div></div>
+      <div style="margin-top:12px;"><b class="mono" style="font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;font-weight:500;">Imported By</b><div>${{rev}}</div></div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+        <b class="mono" style="font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;font-weight:500;">Repo Architecture Notes</b>
         <ul style="font-size:12px;color:var(--ink-dim);padding-left:16px;margin:6px 0 0;">${{notes}}</ul>
       </div>
     `;
@@ -558,11 +635,11 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     const vp = document.getElementById("portalViewport");
     const rect = svg.getBoundingClientRect();
     const w = Number(vp.dataset.w || 800), h = Number(vp.dataset.h || 420);
-    const scale = Math.min(1.0, Math.max(0.32, Math.min((rect.width - 24) / w, (rect.height - 24) / h)));
+    const scale = Math.min(1.0, Math.max(0.32, Math.min((rect.width - 28) / w, (rect.height - 28) / h)));
     viewState = {{
       scale,
-      x: Math.max(10, (rect.width - w * scale) * 0.5),
-      y: Math.max(10, (rect.height - h * scale) * 0.5)
+      x: Math.max(12, (rect.width - w * scale) * 0.5),
+      y: Math.max(12, (rect.height - h * scale) * 0.5)
     }};
     applyTransform();
   }}
@@ -588,7 +665,6 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
   document.getElementById("zoomOutBtn").addEventListener("click", () => {{ viewState.scale = Math.max(0.28, viewState.scale * 0.84); applyTransform(); }});
   document.getElementById("fitBtn").addEventListener("click", fitGraph);
 
-  // Cross-repo search
   const searchIn = document.getElementById("portalSearch");
   const searchRes = document.getElementById("portalSearchResults");
   const index = [];
@@ -602,7 +678,7 @@ table.data-table tr:hover td {{ background: var(--bg-hover); }}
     if (!q) {{ searchRes.classList.remove("open"); return; }}
     const hits = index.filter(it => it.label.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)).slice(0, 14);
     searchRes.innerHTML = hits.length
-      ? hits.map(h => `<div class="sr-item" data-ridx="${{h.rIdx}}" data-mod="${{esc(h.modId)}}"><div class="mono" style="font-weight:700;font-size:12px;">${{esc(h.label)}}</div><div style="font-size:11px;color:var(--ink-dim);">${{esc(h.sub.slice(0, 100))}}</div></div>`).join("")
+      ? hits.map(h => `<div class="sr-item" data-ridx="${{h.rIdx}}" data-mod="${{esc(h.modId)}}"><div class="mono" style="font-weight:600;font-size:12px;">${{esc(h.label)}}</div><div style="font-size:11px;color:var(--ink-dim);">${{esc(h.sub.slice(0, 100))}}</div></div>`).join("")
       : `<div class="sr-item"><div style="font-size:11px;color:var(--ink-dim);">No matches</div></div>`;
     searchRes.classList.add("open");
     searchRes.querySelectorAll("[data-ridx]").forEach(el => {{

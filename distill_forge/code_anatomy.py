@@ -259,9 +259,11 @@ def _parse_readme_summary(repo_root: Path) -> dict[str, Any]:
                 intro_lines.append(stripped)
                 if len(" ".join(intro_lines)) > 480:
                     break
+        intro_text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(intro_lines))
+        intro_text = intro_text.replace("**", "").replace("`", "")
         return {
             "filename": cand,
-            "intro": " ".join(intro_lines)[:520],
+            "intro": intro_text[:520],
             "sections": headings[:12],
         }
     return {"filename": "", "intro": "", "sections": []}
