@@ -186,7 +186,22 @@ def test_docs_pages_landing_hub_zero_cdn() -> None:
     assert (pages_dir / ".nojekyll").exists()
     assert index_html.exists()
     txt = index_html.read_text(encoding="utf-8")
-    for expected in ("dataset-browser.html", "portal.html", "repo2gal-anatomy.html", "lora_qwen_7b.yaml", "277"):
+    for expected in (
+        "dataset-browser.html",
+        "portal.html",
+        "repo2gal-anatomy.html",
+        "lora_qwen_7b.yaml",
+        "277",
+        "reel-craft",
+        "droid-body",
+        "memory-atlas",
+        "review-stage",
+        "repro-capsule",
+        "agent-blackbox",
+        "veriweb",
+        "agent-guardrail-suite",
+        "testimony-zero-winter-express",
+    ):
         assert expected in txt
     import re
     assert not re.search(r"<(script|link|img)[^>]+(src|href)\s*=\s*['\"]https?://", txt, re.I)

@@ -151,16 +151,28 @@ pre.code {
   margin: 0; padding: 14px 16px; background: var(--bg-soft); color: var(--ink);
   font-size: 12px; line-height: 1.55; overflow-x: auto;
 }
-.repo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.repo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .repo-card {
-  padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border);
+  padding: 16px 18px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--bg-elev); transition: border-color .14s;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
 }
 .repo-card:hover { border-color: var(--border-strong); }
+.repo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .repo-name { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+.repo-name:hover { color: var(--accent); text-decoration: underline; }
+.design-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink-dim);
+}
 .repo-desc { font-size: 12px; color: var(--ink-dim); }
-.repo-meta { font-size: 11px; color: var(--accent); }
+.repo-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px;
+}
+.repo-tests { color: var(--emerald); font-weight: 600; }
+.repo-links { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.repo-links a:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
   .kpi-grid, .grid-3, .grid-2, .repo-grid { grid-template-columns: 1fr; }
@@ -306,73 +318,175 @@ llamafactory-cli train configs/lora_qwen_7b.yaml</pre>
   </section>
 
   <div class="section-head">
-    <h2>Published Explore Lab &amp; Companion Repositories</h2>
-    <span class="mono">github.com/meat-daemon-404</span>
+    <h2>Explore Lab Repositories (10 / 10 Green CI)</h2>
+    <span class="mono">github.com/meat-daemon-404 · 0 external CDNs</span>
   </div>
   <section class="repo-grid">
-    <a class="repo-card" href="https://github.com/meat-daemon-404/distill-forge" target="_blank" rel="noopener">
+    <div class="repo-card">
       <div>
-        <div class="repo-name">distill-forge</div>
-        <div class="repo-desc">Execution-verified synthetic CoT distillation factory + zero-CDN codebase anatomy compiler.</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/distill-forge" target="_blank" rel="noopener">distill-forge</a>
+          <span class="design-badge mono">Vercel DESIGN.md</span>
+        </div>
+        <div class="repo-desc">Execution-verified synthetic CoT distillation factory (277 samples, 20 domains) &amp; zero-CDN codebase anatomy compiler.</div>
       </div>
-      <div class="repo-meta mono">Python · 17/17 pytest · CI green</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/veriweb" target="_blank" rel="noopener">
-      <div>
-        <div class="repo-name">veriweb</div>
-        <div class="repo-desc">Hybrid Browser + Desktop UIA verifiable agent runtime with SHA-256 hash-chained ledger &amp; consent gates.</div>
+      <div class="repo-foot mono">
+        <span class="repo-tests">18/18 pytest · CI green</span>
+        <div class="repo-links">
+          <a href="dataset-browser.html">Dataset Browser</a>
+          <a href="portal.html">Portal</a>
+          <a href="https://github.com/meat-daemon-404/distill-forge" target="_blank" rel="noopener">Repo</a>
+        </div>
       </div>
-      <div class="repo-meta mono">Node.js · Live Pages + CI</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/review-stage" target="_blank" rel="noopener">
+    </div>
+
+    <div class="repo-card">
       <div>
-        <div class="repo-name">review-stage</div>
-        <div class="repo-desc">Local-first AI-era code review workbench: narrative slices, call-impact SVG, pitfall radar &amp; claim verifier.</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/veriweb" target="_blank" rel="noopener">veriweb</a>
+          <span class="design-badge mono">Linear DESIGN.md</span>
+        </div>
+        <div class="repo-desc">Hybrid Browser + Desktop UIA verifiable agent runtime with SHA-256 hash-chained ledger, consent gates &amp; replay.</div>
       </div>
-      <div class="repo-meta mono">Node.js · 0 deps · CI green</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/agent-blackbox" target="_blank" rel="noopener">
+      <div class="repo-foot mono">
+        <span class="repo-tests">19/19 node:test · 8/8 bench</span>
+        <div class="repo-links">
+          <a href="https://meat-daemon-404.github.io/veriweb/" target="_blank" rel="noopener">Live Pages</a>
+          <a href="https://youtu.be/1GfTr4l0DT0" target="_blank" rel="noopener">YouTube</a>
+          <a href="https://github.com/meat-daemon-404/veriweb" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
       <div>
-        <div class="repo-name">agent-blackbox</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/reel-craft" target="_blank" rel="noopener">reel-craft</a>
+          <span class="design-badge mono">Framer DESIGN.md</span>
+        </div>
+        <div class="repo-desc">Programmable screen studio: .reel.md script parser, word-timestamp sync, auto-zoom director &amp; zero-CDN HTML exporter.</div>
+      </div>
+      <div class="repo-foot mono">
+        <span class="repo-tests">20/20 node:test · CI green</span>
+        <div class="repo-links">
+          <a href="https://github.com/meat-daemon-404/reel-craft" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
+      <div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/review-stage" target="_blank" rel="noopener">review-stage</a>
+          <span class="design-badge mono">Raycast DESIGN.md</span>
+        </div>
+        <div class="repo-desc">Local-first AI-era code review workbench: narrative diff slices, call-impact SVG, 12-rule pitfall radar &amp; claim verifier.</div>
+      </div>
+      <div class="repo-foot mono">
+        <span class="repo-tests">13/13 node:test · CI green</span>
+        <div class="repo-links">
+          <a href="https://github.com/meat-daemon-404/review-stage" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
+      <div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/repro-capsule" target="_blank" rel="noopener">repro-capsule</a>
+          <span class="design-badge mono">Warp DESIGN.md</span>
+        </div>
+        <div class="repo-desc">ShadowPlay 60s multimodal bug ring buffer, secret-redacting SHA-256 .capsule.json exporter, MCP server &amp; waterfall viewer.</div>
+      </div>
+      <div class="repo-foot mono">
+        <span class="repo-tests">16/16 node:test · CI green</span>
+        <div class="repo-links">
+          <a href="https://github.com/meat-daemon-404/repro-capsule" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
+      <div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/agent-blackbox" target="_blank" rel="noopener">agent-blackbox</a>
+          <span class="design-badge mono">Cursor DESIGN.md</span>
+        </div>
         <div class="repo-desc">Coding agent flight recorder, time-forking branch diff &amp; secret-redacted .agentcast.html replay exporter.</div>
       </div>
-      <div class="repo-meta mono">Node.js · 0 deps · CI green</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/repro-capsule" target="_blank" rel="noopener">
-      <div>
-        <div class="repo-name">repro-capsule</div>
-        <div class="repo-desc">60s rolling bug ring buffer, secret-redacted SHA-256 .capsule.json exporter, MCP server &amp; Warp viewer.</div>
+      <div class="repo-foot mono">
+        <span class="repo-tests">19/19 node:test · CI green</span>
+        <div class="repo-links">
+          <a href="https://github.com/meat-daemon-404/agent-blackbox" target="_blank" rel="noopener">Repo</a>
+        </div>
       </div>
-      <div class="repo-meta mono">Node.js · 0 deps · CI green</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/agent-guardrail-suite" target="_blank" rel="noopener">
+    </div>
+
+    <div class="repo-card">
       <div>
-        <div class="repo-name">agent-guardrail-suite</div>
-        <div class="repo-desc">Defensive offline local AI agent guardrail &amp; policy verification suite with Sentry-styled scorecard.</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/droid-body" target="_blank" rel="noopener">droid-body</a>
+          <span class="design-badge mono">Supabase DESIGN.md</span>
+        </div>
+        <div class="repo-desc">Decoupled Android / emulator body runtime: UI-tree skill compiler, UI v2 self-healing selector &amp; HITL approval gate.</div>
       </div>
-      <div class="repo-meta mono">Python · Offline Guardrails</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/testimony-zero-winter-express" target="_blank" rel="noopener">
+      <div class="repo-foot mono">
+        <span class="repo-tests">15/15 node:test · CI green</span>
+        <div class="repo-links">
+          <a href="https://github.com/meat-daemon-404/droid-body" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
       <div>
-        <div class="repo-name">testimony-zero-winter-express</div>
-        <div class="repo-desc">Offline bilingual (ZH/EN) 1936 noir winter-express visual novel — 78 nodes, 4 cross-examinations, itch.io release.</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/memory-atlas" target="_blank" rel="noopener">memory-atlas</a>
+          <span class="design-badge mono">Notion DESIGN.md</span>
+        </div>
+        <div class="repo-desc">Local-first personal digital footprint lake, Okapi BM25 search &amp; privacy-scoped default-deny MCP memory server.</div>
       </div>
-      <div class="repo-meta mono">HTML5 · BFS-verified · Itch.io</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/agent-immune" target="_blank" rel="noopener">
+      <div class="repo-foot mono">
+        <span class="repo-tests">13/13 node:test · CI green</span>
+        <div class="repo-links">
+          <a href="https://github.com/meat-daemon-404/memory-atlas" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
       <div>
-        <div class="repo-name">agent-immune</div>
-        <div class="repo-desc">Self-evolving SQLite+FTS5 pitfall immunity hooks for Claude Code, Codex, Cursor, ZCode &amp; DSH.</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/agent-guardrail-suite" target="_blank" rel="noopener">agent-guardrail-suite</a>
+          <span class="design-badge mono">Sentry DESIGN.md</span>
+        </div>
+        <div class="repo-desc">100% defensive offline local AI agent guardrail &amp; policy verification suite (RBAC, path guard, PII &amp; allowlist).</div>
       </div>
-      <div class="repo-meta mono">npm: dsh-immune-system</div>
-    </a>
-    <a class="repo-card" href="https://github.com/meat-daemon-404/skill-deck" target="_blank" rel="noopener">
+      <div class="repo-foot mono">
+        <span class="repo-tests">31/31 pytest · CI green</span>
+        <div class="repo-links">
+          <a href="anatomies/agent-guardrail-suite-anatomy.html">Anatomy</a>
+          <a href="https://github.com/meat-daemon-404/agent-guardrail-suite" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="repo-card">
       <div>
-        <div class="repo-name">skill-deck</div>
-        <div class="repo-desc">Local-first SuperAgent Control Tower, MCP Aggregation Gateway &amp; transactional Skill Vault.</div>
+        <div class="repo-top">
+          <a class="repo-name" href="https://github.com/meat-daemon-404/testimony-zero-winter-express" target="_blank" rel="noopener">testimony-zero-winter-express</a>
+          <span class="design-badge mono">1936 Noir VN</span>
+        </div>
+        <div class="repo-desc">Offline bilingual (ZH/EN) 1936 noir winter-express visual novel — 78 nodes, 12 clues, 4 cross-examinations.</div>
       </div>
-      <div class="repo-meta mono">Desktop · MCP Gateway</div>
-    </a>
+      <div class="repo-foot mono">
+        <span class="repo-tests">78/78 nodes · 4 BFS endings</span>
+        <div class="repo-links">
+          <a href="https://meat-daemon-404.itch.io/testimony-zero-winter-express" target="_blank" rel="noopener">Itch.io</a>
+          <a href="https://github.com/meat-daemon-404/testimony-zero-winter-express" target="_blank" rel="noopener">Repo</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
