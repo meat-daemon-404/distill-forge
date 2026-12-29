@@ -1,0 +1,124 @@
+# distill-forge — Permanent Offline Token-to-Asset Forge
+
+Turn perishable LLM API tokens into **permanent, zero-runtime-cost offline assets**:
+
+1. **Module A — Synthetic CoT Dataset Distillation Factory** (`dataset_gen.py`, `judge.py`, `export_hf.py`)
+   - Multi-stage pipeline: **Seed Task Generator** -> **Multi-Path CoT Solver** (4 diverse reasoning personas) -> **Isolated AST & Subprocess Execution Verifier** -> **Independent LLM-as-Judge Scoring** -> **3-Layer Deduplication** (exact code hash + canonical α-normalized AST fingerprint + 4-gram Jaccard) & **Top-K Selection** -> **HuggingFace / ShareGPT / ChatML / Alpaca Exporter** + **LoRA/QLoRA Fine-Tuning Config** (`configs/lora_qwen_7b.yaml`).
+2. **Module B — Interactive DeepWiki, Codebase Anatomy & Multi-Repo Portal** (`code_anatomy.py`, `anatomy_html.py`, `portal.py`)
+   - Static Python AST + internal/external dependency graph + symbol-level call graph + Tarjan SCC cycle detector + test coverage mapper + optional multi-pass LLM DeepWiki summarizer -> compiles into a **single self-contained, zero-CDN interactive HTML5/SVG explorer** (Blueprint Dark / Daylight Paper themes, pan/zoom architecture graph, interactive Callers -> Focus -> Callees call graph, execution flow cards, SVG complexity charts, glossary, `/` fuzzy search) plus a **Multi-Repo Explore Lab Portal**.
+
+Zero mandatory third-party Python dependencies (pure Python 3.10+ stdlib).
+
+---
+
+## Architecture
+
+```text
+distill-forge/
+├── distill_forge/
+│   ├── llm_client.py         # OpenAI-compatible client (fallback chains, SHA-256 disk cache, token budget cap)
+│   ├── dataset_gen.py        # SeedTaskGenerator, MultiPathSolver, AST safety/complexity/fingerprint, isolated sandbox verifier
+│   ├── judge.py              # IndependentJudge (LLM or heuristic), 3-layer dedup, Top-K selector
+│   ├── export_hf.py          # ShareGPT / ChatML / Alpaca / HF exporter + stratified splits + dataset_info.json
+│   ├── code_anatomy.py       # Static AST + dependency/call-graph + Tarjan SCC + flow tracer + multi-pass LLM summarizer
+│   ├── anatomy_html.py       # Zero-CDN single-file interactive HTML5/SVG renderer
+│   ├── portal.py             # Multi-repo Explore Lab Portal + per-repo standalone DeepWiki generator
+│   ├── seed_bank*.py         # 121 curated algorithm, graph, DP, math, string, parsing & systems CoT problems
+│   └── cli.py                # Unified CLI (`python -m distill_forge {distill|export|anatomy|portal}`)
+├── configs/
+│   └── lora_qwen_7b.yaml     # Ready-to-run LLaMA-Factory LoRA / QLoRA config for Qwen2.5-Coder-7B-Instruct
+├── artifacts/
+│   ├── sample_distilled_coding_cot.jsonl   # 121/121 execution-verified Python/Algorithm/Systems CoT samples (mean 9.352/10)
+│   ├── hf_export/                          # Exported ShareGPT + ChatML train/val splits, dataset_info.json, DATASET_CARD.md
+│   ├── repo2gal-anatomy.html               # Live offline interactive DeepWiki generated from d:\explore\Repo2Gal
+│   ├── explore-lab-portal.html             # Multi-repo Explore Lab Architecture Portal across 5 repositories
+│   └── anatomies/                          # Standalone zero-CDN anatomy HTMLs for all 5 Explore Lab repos
+└── tests/                    # Full pytest suite covering AST safety, sandbox verification, dedup, export, anatomy, portal & artifacts
+```
+
+---
+
+## Verified Starter Artifacts (Generated End-to-End)
+
+| Artifact | Summary |
+| --- | --- |
+| `artifacts/sample_distilled_coding_cot.jsonl` | **121/121 execution-verified** Python, Algorithm, Graph, DP, Number Theory, String, Geometry, Parsing & Systems CoT records (0 failures, 121 unique AST fingerprints, mean rubric score **9.352 / 10.0**). |
+| `artifacts/hf_export/` | Stratified train/val splits (**101 train / 20 val**) in **ShareGPT** (`<think>...</think>`) and **ChatML**, plus LLaMA-Factory `dataset_info.json` and `DATASET_CARD.md`. |
+| `artifacts/repo2gal-anatomy.html` | **251 KB zero-CDN** interactive DeepWiki generated read-only from `d:\explore\Repo2Gal` (15 modules, 4,328 LOC, 22 classes, 163 functions, 39 internal edges, 0 circular dependencies, 248 mapped tests, 4 traced execution flows, 21 glossary terms). |
+| `artifacts/explore-lab-portal.html` | **691 KB zero-CDN** unified Explore Lab Architecture Portal across **5 repositories** (`repo2gal`, `santa-2026-evolve`, `lean-hunter`, `agent-guardrail-suite`, `distill-forge`: **64 modules, 24,737 LOC, 82 classes, 450 functions, 146 dependency edges, 0 import cycles, 318 mapped tests**) + 5 linked standalone HTMLs in `artifacts/anatomies/`. |
+
+---
+
+## Quickstart & Overnight Token-Burning Commands
+
+### 1. Run the Test Suite
+
+```powershell
+# Windows PowerShell 5.1
+Set-Location d:\explore\ai-infra\distill-forge
+python -m pytest -v
+```
+
+### 2. Module A — Overnight Synthetic CoT Distillation Run
+
+Set your OpenAI-compatible credentials (works with OpenAI, DeepSeek, Qwen/DashScope, OpenRouter, local vLLM/Ollama), enable SHA-256 disk caching + resumable candidate checkpoints + a hard token budget cap, and let it burn tokens safely overnight:
+
+```powershell
+# Windows PowerShell 5.1 — Overnight Multi-Path CoT Distillation + LLM-as-Judge
+Set-Location d:\explore\ai-infra\distill-forge
+$env:DISTILL_BASE_URL = "https://api.openai.com/v1"
+$env:DISTILL_API_KEY  = "sk-your-key"
+$env:DISTILL_MODEL    = "deepseek-reasoner,gpt-4o-mini"
+
+python -m distill_forge distill `
+  --output artifacts\overnight_coding_cot.jsonl `
+  --candidates-log artifacts\overnight_candidates.ckpt.jsonl `
+  --paths 4 `
+  --top-k 2 `
+  --min-score 8.2 `
+  --expand-categories "dynamic_programming,graphs,systems_design,parsing_compilers,trees,number_theory" `
+  --expand-count 10 `
+  --llm-judge `
+  --cache-dir .cache\llm_distill `
+  --max-tokens-budget 5000000
+```
+
+Export the resulting verified dataset to HuggingFace / LLaMA-Factory ShareGPT format and launch LoRA fine-tuning:
+
+```powershell
+python -m distill_forge export `
+  --input artifacts\overnight_coding_cot.jsonl `
+  --output-dir artifacts\hf_export `
+  --format sharegpt `
+  --reasoning-tags
+
+# Train Qwen2.5-Coder-7B-Instruct LoRA (or uncomment 4-bit QLoRA in configs/lora_qwen_7b.yaml for 8GB GPUs)
+llamafactory-cli train configs\lora_qwen_7b.yaml
+```
+
+To run **100% offline** (re-verifies all 121 curated CoT samples in isolated subprocesses and rebuilds `sample_distilled_coding_cot.jsonl`):
+
+```powershell
+python -m distill_forge distill --offline --output artifacts\sample_distilled_coding_cot.jsonl --min-score 8.0
+```
+
+### 3. Module B — Single-Repo Anatomy & Multi-Repo Explore Lab Portal
+
+Generate a zero-CDN offline architecture & call-graph site for a single repository or across multiple repositories:
+
+```powershell
+# Single-repo offline AST + Call-Graph + DeepWiki build
+python -m distill_forge anatomy `
+  --repo d:\explore\Repo2Gal `
+  --output artifacts\repo2gal-anatomy.html `
+  --offline
+
+# Multi-repo Explore Lab Portal (offline or add --use-llm for multi-pass LLM DeepWiki summaries)
+python -m distill_forge portal `
+  --repos d:\explore\Repo2Gal d:\explore\hackathons\santa-2026-evolve d:\explore\ai-infra\lean-hunter d:\explore\ai-infra\redteam-arena d:\explore\ai-infra\distill-forge `
+  --output artifacts\explore-lab-portal.html `
+  --exclude "proofs,solved,pr_ready,state,logs,archive,reports,artifacts" `
+  --offline
+```
+
+Open `artifacts\explore-lab-portal.html` or `artifacts\repo2gal-anatomy.html` directly in Edge/Chrome/Firefox — zero network requests, press `/` anywhere for instant fuzzy search.

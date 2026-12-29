@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "distill-forge"
+version = "0.2.0"
+description = "Permanent Offline Token-to-Asset Forge: Synthetic CoT Dataset Distillation + Interactive Codebase Anatomy Generator"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+distill-forge = "distill_forge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["distill_forge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

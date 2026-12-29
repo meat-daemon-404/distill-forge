@@ -1,0 +1,84 @@
+# =============================================================================
+# distill-forge — Production LoRA / QLoRA Fine-Tuning Configuration
+# Target Model : Qwen/Qwen2.5-Coder-7B-Instruct
+# Compatible   : LLaMA-Factory (>=0.9.1) / TRL SFTTrainer
+# Hardware     : 1x 24GB GPU (LoRA bf16) or 1x 8GB-16GB GPU (QLoRA 4-bit NF4)
+# =============================================================================
+#
+# Quickstart (LLaMA-Factory):
+#   1. Export ShareGPT or ChatML dataset from verified distillation artifacts:
+#      python -m distill_forge export \
+#        --input artifacts/sample_distilled_coding_cot.jsonl \
+#        --output-dir artifacts/hf_export \
+#        --format sharegpt --reasoning-tags
+#   2. Register `distill_forge_coding_cot` in your LLaMA-Factory `dataset_info.json`
+#      (or copy the auto-generated `artifacts/hf_export/dataset_info.json`).
+#   3. Launch LoRA training:
+#      llamafactory-cli train configs/lora_qwen_7b.yaml
+#
+# For 8GB VRAM (e.g., RTX 4060 / 5060 8GB): uncomment `quantization_bit: 4`
+# and `quantization_method: bitsandbytes` below for QLoRA NF4.
+# =============================================================================
+
+### Model
+model_name_or_path: Qwen/Qwen2.5-Coder-7B-Instruct
+trust_remote_code: true
+# --- Uncomment for 4-bit QLoRA on 8GB-12GB GPUs ---
+# quantization_bit: 4
+# quantization_method: bitsandbytes
+# double_quantization: true
+# quantization_type: nf4
+
+### Method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
+use_rslora: true
+# Optional NEFTune noise improves CoT generalization on small high-purity datasets
+neftune_noise_alpha: 5
+
+### Dataset
+dataset_dir: artifacts/hf_export
+dataset: distill_forge_coding_cot
+template: qwen
+cutoff_len: 4096
+max_samples: 100000
+overwrite_cache: true
+preprocessing_num_workers: 4
+packing: true
+neat_packing: true
+
+### Output
+output_dir: saves/qwen2.5-coder-7b/lora/distill-forge-cot
+logging_steps: 5
+save_steps: 100
+save_total_limit: 3
+plot_loss: true
+overwrite_output_dir: true
+
+### Training Hyperparameters
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 1.5e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.06
+weight_decay: 0.01
+max_grad_norm: 1.0
+bf16: true
+gradient_checkpointing: true
+flash_attn: auto
+ddp_timeout: 180000000
+seed: 42
+
+### Evaluation
+val_size: 0.1
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 50
+metric_for_best_model: eval_loss
+load_best_model_at_end: true

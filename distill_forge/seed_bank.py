@@ -1,0 +1,72 @@
+"""Unified access to all 100+ curated starter seed tasks and reference CoT solutions."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .dataset_gen import CandidateSolution, SeedTask, verify_solution
+from .seed_bank_algo import ALGO_SEEDS
+from .seed_bank_dp_math import DP_MATH_SEEDS
+from .seed_bank_graphs_trees import GRAPHS_TREES_SEEDS
+from .seed_bank_strings_ds import STRINGS_DS_SEEDS
+from .seed_bank_sys_parsing import SYS_PARSING_SEEDS
+from .seed_bank_systems import SYSTEMS_SEEDS
+
+CURATED_BANK: list[dict[str, Any]] = (
+    ALGO_SEEDS
+    + SYSTEMS_SEEDS
+    + DP_MATH_SEEDS
+    + GRAPHS_TREES_SEEDS
+    + STRINGS_DS_SEEDS
+    + SYS_PARSING_SEEDS
+)
+
+
+def get_curated_seed_tasks() -> list[SeedTask]:
+    """Return all curated SeedTask definitions (without solutions)."""
+    return [
+        SeedTask(
+            task_id=item["task_id"],
+            category=item["category"],
+            difficulty=item["difficulty"],
+            title=item["title"],
+            prompt=item["prompt"],
+            entrypoint=item["entrypoint"],
+            tests=list(item["tests"]),
+            tags=list(item.get("tags", [])),
+            reference_complexity=str(item.get("reference_complexity", "")),
+        )
+        for item in CURATED_BANK
+    ]
+
+
+def build_verified_curated_candidates(*, timeout_s: float = 5.0) -> list[CandidateSolution]:
+    """Run every curated starter CoT solution through the real AST + subprocess verifier."""
+    out: list[CandidateSolution] = []
+    for item in CURATED_BANK:
+        ver = verify_solution(
+            item["code"],
+            item["entrypoint"],
+            list(item["tests"]),
+            timeout_s=timeout_s,
+        )
+        out.append(
+            CandidateSolution(
+                task_id=item["task_id"],
+                path_id=0,
+                persona="algorithms-first",
+                category=item["category"],
+                difficulty=item["difficulty"],
+                title=item["title"],
+                prompt=item["prompt"],
+                entrypoint=item["entrypoint"],
+                reasoning=item["reasoning"],
+                code=item["code"],
+                tests=list(item["tests"]),
+                tags=list(item.get("tags", [])),
+                reference_complexity=str(item.get("reference_complexity", "")),
+                verification=ver,
+                model="curated-verified-seed",
+            )
+        )
+    return out
