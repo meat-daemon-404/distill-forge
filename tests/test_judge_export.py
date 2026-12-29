@@ -178,3 +178,15 @@ def test_dataset_browser_generation_and_zero_cdn(tmp_path: Path) -> None:
     shell_html = re.sub(r'<script id="dataset-data" type="application/json">.*?</script>', "", html_text, flags=re.S)
     assert "https://" not in shell_html and "http://" not in shell_html
     assert not re.search(r"<(script|link|img)[^>]+(src|href)\s*=\s*['\"]https?://", html_text, re.I)
+
+
+def test_docs_pages_landing_hub_zero_cdn() -> None:
+    pages_dir = PROJECT_ROOT / "docs_pages"
+    index_html = pages_dir / "index.html"
+    assert (pages_dir / ".nojekyll").exists()
+    assert index_html.exists()
+    txt = index_html.read_text(encoding="utf-8")
+    for expected in ("dataset-browser.html", "portal.html", "repo2gal-anatomy.html", "lora_qwen_7b.yaml", "277"):
+        assert expected in txt
+    import re
+    assert not re.search(r"<(script|link|img)[^>]+(src|href)\s*=\s*['\"]https?://", txt, re.I)

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distill Forge — Offline CoT Distillation &amp; Interactive Codebase Anatomy</title>
+<style>
+:root, [data-theme="paper"] {
+  --bg: #fafafa;
+  --bg-elev: #ffffff;
+  --bg-soft: #f5f5f5;
+  --border: #ebebeb;
+  --border-strong: #c9c9c9;
+  --ink: #171717;
+  --ink-dim: #4d4d4d;
+  --ink-faint: #888888;
+  --primary: #171717;
+  --on-primary: #ffffff;
+  --accent: #0070f3;
+  --accent-soft: #eef6ff;
+  --emerald: #0d9488;
+  --emerald-soft: rgba(13, 148, 136, 0.10);
+  --violet: #7928ca;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+[data-theme="blueprint"] {
+  --bg: #000000;
+  --bg-elev: #0a0a0a;
+  --bg-soft: #141414;
+  --border: #262626;
+  --border-strong: #404040;
+  --ink: #ededed;
+  --ink-dim: #a1a1a1;
+  --ink-faint: #666666;
+  --primary: #ededed;
+  --on-primary: #000000;
+  --accent: #3291ff;
+  --accent-soft: rgba(50, 145, 255, 0.16);
+  --emerald: #50e3c2;
+  --emerald-soft: rgba(80, 227, 194, 0.12);
+  --violet: #a78bfa;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px #262626;
+}
+* { box-sizing: border-box; }
+::selection { background: var(--primary); color: var(--on-primary); }
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: "Geist", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+code, pre, .mono {
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+a { color: inherit; text-decoration: none; }
+.accent-line {
+  height: 2px; width: 100%;
+  background: linear-gradient(90deg, #007cf0 0%, #00dfd8 32%, #7928ca 66%, #ff0080 86%, #f5a623 100%);
+}
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  height: 52px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex; align-items: center; gap: 9px;
+  font-weight: 600; font-size: 13px; letter-spacing: -0.02em;
+}
+.nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  height: 32px; padding: 0 12px;
+  border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--ink);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .14s, background .14s;
+}
+.btn:hover { background: var(--bg-soft); border-color: var(--border-strong); }
+.btn-primary {
+  background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+}
+.btn-primary:hover { opacity: 0.9; background: var(--primary); }
+
+.container { max-width: 1160px; margin: 0 auto; padding: 36px 24px 64px; }
+.eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}
+.hero h1 {
+  margin: 0; font-size: 36px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.12;
+}
+.hero p {
+  margin: 12px 0 20px; max-width: 760px; font-size: 15px; color: var(--ink-dim);
+}
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg-elev); box-shadow: var(--shadow); overflow: hidden;
+  margin-bottom: 32px;
+}
+.kpi-cell { padding: 16px 18px; border-right: 1px solid var(--border); }
+.kpi-cell:last-child { border-right: none; }
+.kpi-label { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+.kpi-val { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px; }
+.kpi-sub { font-size: 12px; color: var(--ink-dim); margin-top: 2px; }
+
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 30px 0 14px;
+}
+.section-head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.section-head span { font-size: 12px; color: var(--ink-faint); }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  padding: 18px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-elev); box-shadow: var(--shadow);
+  transition: border-color .15s, transform .12s;
+}
+a.card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.card-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: var(--emerald-soft); color: var(--emerald); width: fit-content;
+}
+.card-tag.accent { background: var(--accent-soft); color: var(--accent); }
+.card-title { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
+.card-desc { font-size: 13px; color: var(--ink-dim); margin-top: 4px; }
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--accent); padding-top: 10px; border-top: 1px solid var(--border);
+}
+
+.spec-box {
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.spec-head {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+pre.code {
+  margin: 0; padding: 14px 16px; background: var(--bg-soft); color: var(--ink);
+  font-size: 12px; line-height: 1.55; overflow-x: auto;
+}
+.repo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.repo-card {
+  padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-elev); transition: border-color .14s;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.repo-card:hover { border-color: var(--border-strong); }
+.repo-name { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+.repo-desc { font-size: 12px; color: var(--ink-dim); }
+.repo-meta { font-size: 11px; color: var(--accent); }
+
+@media (max-width: 900px) {
+  .kpi-grid, .grid-3, .grid-2, .repo-grid { grid-template-columns: 1fr; }
+  .kpi-cell { border-right: none; border-bottom: 1px solid var(--border); }
+  .kpi-cell:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+<div class="accent-line"></div>
+<header class="topbar">
+  <div class="brand">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 1.5L15 14H1L8 1.5Z"></path>
+    </svg>
+    <span>DISTILL FORGE</span>
+    <span style="color:var(--border-strong)">/</span>
+    <span style="color:var(--ink-dim);font-weight:500">OFFLINE ASSET HUB</span>
+  </div>
+  <nav class="nav-links">
+    <a class="btn" href="dataset-browser.html">Dataset Browser</a>
+    <a class="btn" href="portal.html">Explore Portal</a>
+    <a class="btn" href="repo2gal-anatomy.html">Repo2Gal DeepWiki</a>
+    <a class="btn" href="https://github.com/meat-daemon-404/distill-forge" target="_blank" rel="noopener">GitHub Repo</a>
+    <button id="themeToggle" class="btn" type="button">Dark Theme</button>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow mono">TRACK 6 · PERMANENT OFFLINE TOKEN-TO-ASSET FORGE</div>
+    <h1>Execution-Verified CoT Dataset &amp; Interactive Codebase Anatomy</h1>
+    <p>
+      Zero-dependency Python 3.10+ distillation factory and static AST DeepWiki compiler.
+      Browse 277 execution-verified Python &amp; systems reasoning trajectories across 20 domains,
+      inspect multi-repo architecture graphs across 5 Explore Lab repositories, or launch Qwen2.5-Coder-7B LoRA training.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="dataset-browser.html">Open 277-Sample CoT Browser &rarr;</a>
+      <a class="btn" href="portal.html">Open 5-Repo Explore Lab Portal &rarr;</a>
+      <a class="btn" href="repo2gal-anatomy.html">Open Repo2Gal DeepWiki &rarr;</a>
+      <a class="btn" href="lora_qwen_7b.yaml">View configs/lora_qwen_7b.yaml</a>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi-cell">
+      <div class="kpi-label mono">Verified CoT Samples</div>
+      <div class="kpi-val">277 / 277</div>
+      <div class="kpi-sub mono">20 domains · 0 failures · mean 9.023/10</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label mono">HF Training Splits</div>
+      <div class="kpi-val">235 / 42</div>
+      <div class="kpi-sub mono">ShareGPT (&lt;think&gt;) &amp; ChatML</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label mono">Explore Lab Portal</div>
+      <div class="kpi-val">5 Repos</div>
+      <div class="kpi-sub mono">93 modules · 45,203 LOC · 0 cycles</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label mono">External Runtime CDNs</div>
+      <div class="kpi-val">Zero</div>
+      <div class="kpi-sub mono">100% self-contained HTML5/SVG</div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Live Interactive Explorers</h2>
+    <span class="mono">Zero-CDN single-file HTML5/SVG assets</span>
+  </div>
+  <section class="grid-3">
+    <a class="card" href="dataset-browser.html">
+      <div>
+        <span class="card-tag mono">MODULE A · 277 VERIFIED</span>
+        <div class="card-title">CoT Dataset &amp; Eval Browser</div>
+        <div class="card-desc">
+          Interactive explorer for <code>sample_distilled_coding_cot.jsonl</code> with SVG domain breakdown,
+          5-axis judge rubric histogram, <code>/</code> fuzzy search, expandable <code>&lt;think&gt;</code> CoT + test assertions,
+          and 1-click ShareGPT / ChatML JSON copy.
+        </div>
+      </div>
+      <div class="card-foot mono"><span>dataset-browser.html</span><span>Launch &rarr;</span></div>
+    </a>
+
+    <a class="card" href="portal.html">
+      <div>
+        <span class="card-tag accent mono">MODULE B · 5 REPOSITORIES</span>
+        <div class="card-title">Explore Lab Architecture Portal</div>
+        <div class="card-desc">
+          Unified cross-repo DeepWiki hub covering 93 modules, 627 functions, 251 dependency edges,
+          Tarjan cycle verification (0 cycles), and 322 mapped tests with per-repo standalone drill-downs.
+        </div>
+      </div>
+      <div class="card-foot mono"><span>portal.html</span><span>Launch &rarr;</span></div>
+    </a>
+
+    <a class="card" href="repo2gal-anatomy.html">
+      <div>
+        <span class="card-tag accent mono">MODULE B · LIVE TARGET</span>
+        <div class="card-title">Repo2Gal DeepWiki Anatomy</div>
+        <div class="card-desc">
+          Static AST + symbol call-graph explorer generated read-only from <code>d:\explore\Repo2Gal</code>:
+          15 modules, 4,328 LOC, 22 classes, 163 functions, 39 internal edges, 248 tests, and 4 traced flows.
+        </div>
+      </div>
+      <div class="card-foot mono"><span>repo2gal-anatomy.html</span><span>Launch &rarr;</span></div>
+    </a>
+  </section>
+
+  <div class="section-head">
+    <h2>Per-Repo Standalone Anatomies &amp; LoRA Training Config</h2>
+    <span class="mono">Generated via python -m distill_forge portal</span>
+  </div>
+  <section class="grid-2">
+    <div class="spec-box">
+      <div class="spec-head">
+        <strong style="font-size:13px">Standalone Repository DeepWikis</strong>
+        <span class="mono" style="font-size:11px;color:var(--ink-faint)">anatomies/*.html</span>
+      </div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <a class="btn" style="justify-content:space-between" href="anatomies/distill-forge-anatomy.html"><span>distill-forge (22 modules · 23,044 LOC)</span><span class="mono">Open &rarr;</span></a>
+        <a class="btn" style="justify-content:space-between" href="anatomies/santa-2026-evolve-anatomy.html"><span>santa-2026-evolve (38 modules · 13,413 LOC)</span><span class="mono">Open &rarr;</span></a>
+        <a class="btn" style="justify-content:space-between" href="anatomies/repo2gal-anatomy.html"><span>repo2gal (15 modules · 4,328 LOC)</span><span class="mono">Open &rarr;</span></a>
+        <a class="btn" style="justify-content:space-between" href="anatomies/agent-guardrail-suite-anatomy.html"><span>agent-guardrail-suite (14 modules · 3,056 LOC)</span><span class="mono">Open &rarr;</span></a>
+        <a class="btn" style="justify-content:space-between" href="anatomies/lean-hunter-anatomy.html"><span>lean-hunter (4 modules · 1,362 LOC)</span><span class="mono">Open &rarr;</span></a>
+      </div>
+    </div>
+
+    <div class="spec-box">
+      <div class="spec-head">
+        <strong style="font-size:13px">LoRA / QLoRA Fine-Tuning Quickstart</strong>
+        <a class="btn" style="height:26px;font-size:11px" href="lora_qwen_7b.yaml">lora_qwen_7b.yaml</a>
+      </div>
+      <pre class="code"># Base model: Qwen/Qwen2.5-Coder-7B-Instruct
+# LoRA rank=32, alpha=64, use_rslora=true, cutoff_len=4096, bf16=true
+python -m distill_forge distill --offline --output artifacts/sample_distilled_coding_cot.jsonl --min-score 8.0
+python -m distill_forge export --input artifacts/sample_distilled_coding_cot.jsonl --output-dir artifacts/hf_export --format sharegpt --reasoning-tags
+python -m distill_forge browse --input artifacts/sample_distilled_coding_cot.jsonl --output artifacts/dataset-browser.html
+llamafactory-cli train configs/lora_qwen_7b.yaml</pre>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Published Explore Lab &amp; Companion Repositories</h2>
+    <span class="mono">github.com/meat-daemon-404</span>
+  </div>
+  <section class="repo-grid">
+    <a class="repo-card" href="https://github.com/meat-daemon-404/distill-forge" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">distill-forge</div>
+        <div class="repo-desc">Execution-verified synthetic CoT distillation factory + zero-CDN codebase anatomy compiler.</div>
+      </div>
+      <div class="repo-meta mono">Python · 17/17 pytest · CI green</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/veriweb" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">veriweb</div>
+        <div class="repo-desc">Hybrid Browser + Desktop UIA verifiable agent runtime with SHA-256 hash-chained ledger &amp; consent gates.</div>
+      </div>
+      <div class="repo-meta mono">Node.js · Live Pages + CI</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/review-stage" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">review-stage</div>
+        <div class="repo-desc">Local-first AI-era code review workbench: narrative slices, call-impact SVG, pitfall radar &amp; claim verifier.</div>
+      </div>
+      <div class="repo-meta mono">Node.js · 0 deps · CI green</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/agent-blackbox" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">agent-blackbox</div>
+        <div class="repo-desc">Coding agent flight recorder, time-forking branch diff &amp; secret-redacted .agentcast.html replay exporter.</div>
+      </div>
+      <div class="repo-meta mono">Node.js · 0 deps · CI green</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/repro-capsule" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">repro-capsule</div>
+        <div class="repo-desc">60s rolling bug ring buffer, secret-redacted SHA-256 .capsule.json exporter, MCP server &amp; Warp viewer.</div>
+      </div>
+      <div class="repo-meta mono">Node.js · 0 deps · CI green</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/agent-guardrail-suite" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">agent-guardrail-suite</div>
+        <div class="repo-desc">Defensive offline local AI agent guardrail &amp; policy verification suite with Sentry-styled scorecard.</div>
+      </div>
+      <div class="repo-meta mono">Python · Offline Guardrails</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/testimony-zero-winter-express" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">testimony-zero-winter-express</div>
+        <div class="repo-desc">Offline bilingual (ZH/EN) 1936 noir winter-express visual novel — 78 nodes, 4 cross-examinations, itch.io release.</div>
+      </div>
+      <div class="repo-meta mono">HTML5 · BFS-verified · Itch.io</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/agent-immune" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">agent-immune</div>
+        <div class="repo-desc">Self-evolving SQLite+FTS5 pitfall immunity hooks for Claude Code, Codex, Cursor, ZCode &amp; DSH.</div>
+      </div>
+      <div class="repo-meta mono">npm: dsh-immune-system</div>
+    </a>
+    <a class="repo-card" href="https://github.com/meat-daemon-404/skill-deck" target="_blank" rel="noopener">
+      <div>
+        <div class="repo-name">skill-deck</div>
+        <div class="repo-desc">Local-first SuperAgent Control Tower, MCP Aggregation Gateway &amp; transactional Skill Vault.</div>
+      </div>
+      <div class="repo-meta mono">Desktop · MCP Gateway</div>
+    </a>
+  </section>
+</main>
+
+<script>
+(function() {
+  var btn = document.getElementById("themeToggle");
+  var theme = "paper";
+  btn.addEventListener("click", function() {
+    theme = theme === "paper" ? "blueprint" : "paper";
+    document.documentElement.setAttribute("data-theme", theme);
+    btn.textContent = theme === "paper" ? "Dark Theme" : "Light Theme";
+  });
+})();
+</script>
+</body>
+</html>

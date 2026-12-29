@@ -1,5 +1,7 @@
 # distill-forge — Permanent Offline Token-to-Asset Forge
 
+**Live Web Hub (GitHub Pages):** [https://meat-daemon-404.github.io/distill-forge/](https://meat-daemon-404.github.io/distill-forge/) · [Dataset Browser](https://meat-daemon-404.github.io/distill-forge/dataset-browser.html) · [Explore Lab Portal](https://meat-daemon-404.github.io/distill-forge/portal.html) · [Repo2Gal DeepWiki](https://meat-daemon-404.github.io/distill-forge/repo2gal-anatomy.html)
+
 Turn perishable LLM API tokens into **permanent, zero-runtime-cost offline assets**:
 
 1. **Module A — Synthetic CoT Dataset Distillation Factory** (`dataset_gen.py`, `judge.py`, `export_hf.py`)
