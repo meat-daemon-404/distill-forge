@@ -1,38 +1,39 @@
 # Dataset Card: `distill_forge_coding_cot`
 
-- **Format**: `sharegpt` (`reasoning_tags=True`)
-- **Total Samples**: 121 (Train: 101, Val: 20)
-- **Execution-Verified**: 121/121 (100% sandbox AST+unit-test verified)
-- **Mean Judge Score**: 9.352 / 10.0
+- **Format**: `chatml` (`reasoning_tags=True`)
+- **Total Samples**: 277 (Train: 235, Val: 42)
+- **Execution-Verified**: 277/277 (100% sandbox AST+unit-test verified)
+- **Mean Judge Score**: 9.023 / 10.0
 
 ## Category Breakdown
 
 | Category | Count |
 | --- | ---: |
-| arrays | 4 |
-| backtracking_bitmask | 2 |
-| binary_search | 3 |
+| arrays | 7 |
+| backtracking_bitmask | 3 |
+| binary_search | 5 |
 | concurrency_scheduling | 3 |
-| data_structures | 7 |
-| dynamic_programming | 16 |
-| geometry | 3 |
-| graphs | 19 |
-| heap_scheduling | 3 |
-| intervals_greedy | 3 |
-| monotonic_queue | 3 |
-| monotonic_stack | 2 |
-| number_theory | 7 |
-| parsing_compilers | 8 |
+| data_structures | 15 |
+| dynamic_programming | 28 |
+| geometry | 9 |
+| graphs | 50 |
+| heap_scheduling | 5 |
+| intervals_greedy | 5 |
+| monotonic_queue | 4 |
+| monotonic_stack | 5 |
+| number_theory | 30 |
+| parsing_compilers | 29 |
 | prefix_sum | 1 |
-| sliding_window | 1 |
-| strings | 7 |
-| systems_design | 22 |
-| trees | 7 |
+| security_defensive | 15 |
+| sliding_window | 2 |
+| strings | 9 |
+| systems_design | 35 |
+| trees | 17 |
 
 ## Difficulty Breakdown
 
 | Difficulty | Count |
 | --- | ---: |
-| easy | 2 |
-| hard | 52 |
-| medium | 67 |
+| easy | 23 |
+| hard | 99 |
+| medium | 155 |

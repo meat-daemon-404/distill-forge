@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from distill_forge.dataset_browser import build_dataset_browser
 from distill_forge.dataset_gen import CandidateSolution, verify_solution
 from distill_forge.export_hf import convert_record, export_dataset
 from distill_forge.judge import (
@@ -134,7 +135,7 @@ def test_real_curated_starter_dataset_artifact_and_lora_config() -> None:
     artifact = PROJECT_ROOT / "artifacts" / "sample_distilled_coding_cot.jsonl"
     assert artifact.exists(), "Expected artifacts/sample_distilled_coding_cot.jsonl to be generated"
     records = load_distilled_jsonl(artifact)
-    assert len(records) >= 100, f"Expected >=100 verified samples, got {len(records)}"
+    assert len(records) >= 220, f"Expected >=220 verified samples, got {len(records)}"
 
     seen_fps: set[str] = set()
     for rec in records:
@@ -157,3 +158,23 @@ def test_real_curated_starter_dataset_artifact_and_lora_config() -> None:
     assert "Qwen/Qwen2.5-Coder-7B-Instruct" in cfg_text
     assert "finetuning_type: lora" in cfg_text
     assert "distill_forge_coding_cot" in cfg_text
+
+
+def test_dataset_browser_generation_and_zero_cdn(tmp_path: Path) -> None:
+    artifact = PROJECT_ROOT / "artifacts" / "sample_distilled_coding_cot.jsonl"
+    browser_html = PROJECT_ROOT / "artifacts" / "dataset-browser.html"
+    assert browser_html.exists(), "Expected artifacts/dataset-browser.html to be generated"
+
+    out = tmp_path / "browser_smoke.html"
+    summary = build_dataset_browser(artifact, out)
+    assert summary["total_records"] >= 220
+    assert summary["verified_count"] == summary["total_records"]
+
+    html_text = out.read_text(encoding="utf-8")
+    assert "DISTILL FORGE" in html_text
+    assert "Copy ShareGPT JSON" in html_text
+    assert "Copy ChatML JSON" in html_text
+    import re
+    shell_html = re.sub(r'<script id="dataset-data" type="application/json">.*?</script>', "", html_text, flags=re.S)
+    assert "https://" not in shell_html and "http://" not in shell_html
+    assert not re.search(r"<(script|link|img)[^>]+(src|href)\s*=\s*['\"]https?://", html_text, re.I)

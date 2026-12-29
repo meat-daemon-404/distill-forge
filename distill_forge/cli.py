@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Sequence
 
 from .code_anatomy import build_codebase_anatomy
+from .dataset_browser import build_dataset_browser
 from .dataset_gen import SeedTaskGenerator, run_distillation_pipeline
 from .export_hf import export_dataset
 from .judge import IndependentJudge, judge_dedup_and_filter, save_distilled_jsonl
@@ -141,6 +142,16 @@ def cmd_portal(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_browse(args: argparse.Namespace) -> int:
+    res = build_dataset_browser(
+        input_jsonl=Path(args.input),
+        output_html=Path(args.output),
+        title=args.title,
+    )
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="distill-forge",
@@ -212,6 +223,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_port.add_argument("--cache-dir", help="Disk cache directory for resumable LLM summaries")
     p_port.add_argument("--max-tokens-budget", type=int, help="Hard token budget cap")
     p_port.set_defaults(func=cmd_portal)
+
+    # browse
+    p_browse = sub.add_parser("browse", help="Generate zero-CDN interactive Vercel-styled Dataset & Eval Browser HTML")
+    p_browse.add_argument("--input", "-i", required=True, help="Input verified distilled JSONL path")
+    p_browse.add_argument("--output", "-o", required=True, help="Output single-file HTML path")
+    p_browse.add_argument("--title", help="Optional custom page title")
+    p_browse.set_defaults(func=cmd_browse)
 
     return parser
 

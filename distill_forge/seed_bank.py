@@ -6,8 +6,12 @@ from typing import Any
 
 from .dataset_gen import CandidateSolution, SeedTask, verify_solution
 from .seed_bank_algo import ALGO_SEEDS
+from .seed_bank_compilers_sec import COMPILERS_SEC_SEEDS
+from .seed_bank_dp_algo_adv import DP_ALGO_ADV_SEEDS
 from .seed_bank_dp_math import DP_MATH_SEEDS
+from .seed_bank_graphs_adv import GRAPHS_ADV_SEEDS
 from .seed_bank_graphs_trees import GRAPHS_TREES_SEEDS
+from .seed_bank_math_prob import MATH_PROB_SEEDS
 from .seed_bank_strings_ds import STRINGS_DS_SEEDS
 from .seed_bank_sys_parsing import SYS_PARSING_SEEDS
 from .seed_bank_systems import SYSTEMS_SEEDS
@@ -19,6 +23,10 @@ CURATED_BANK: list[dict[str, Any]] = (
     + GRAPHS_TREES_SEEDS
     + STRINGS_DS_SEEDS
     + SYS_PARSING_SEEDS
+    + COMPILERS_SEC_SEEDS
+    + GRAPHS_ADV_SEEDS
+    + MATH_PROB_SEEDS
+    + DP_ALGO_ADV_SEEDS
 )
 
 

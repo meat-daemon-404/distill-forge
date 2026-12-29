@@ -22,4 +22,5 @@ jobs:
         run: |
           python -m distill_forge distill --offline --output /tmp/distill_ci.jsonl --min-score 8.0
           python -m distill_forge export --input /tmp/distill_ci.jsonl --output-dir /tmp/hf_ci --format sharegpt --reasoning-tags
+          python -m distill_forge browse --input /tmp/distill_ci.jsonl --output /tmp/dataset_browser.html
           python -m distill_forge anatomy --repo . --output /tmp/self_anatomy.html --offline
