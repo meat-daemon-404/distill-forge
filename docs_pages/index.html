@@ -207,11 +207,11 @@ pre.code {
     <h1>Execution-Verified CoT Dataset &amp; Interactive Codebase Anatomy</h1>
     <p>
       Zero-dependency Python 3.10+ distillation factory and static AST DeepWiki compiler.
-      Browse 684 execution-verified Python, SQLite3 &amp; systems reasoning trajectories across 29 domains (plus 20 C++20 g++ verified companion samples),
+      Browse 1,159 execution-verified Python, SQLite3 &amp; systems reasoning trajectories across 32 domains (plus 104 C++20 g++ verified companion samples),
       inspect multi-repo architecture graphs across 5 Explore Lab repositories, or launch Qwen2.5-Coder-7B LoRA training.
     </p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="dataset-browser.html">Open 684-Sample CoT Browser &rarr;</a>
+      <a class="btn btn-primary" href="dataset-browser.html">Open 1,159-Sample CoT Browser &rarr;</a>
       <a class="btn" href="portal.html">Open 5-Repo Explore Lab Portal &rarr;</a>
       <a class="btn" href="repo2gal-anatomy.html">Open Repo2Gal DeepWiki &rarr;</a>
       <a class="btn" href="lora_qwen_7b.yaml">View configs/lora_qwen_7b.yaml</a>
@@ -221,18 +221,18 @@ pre.code {
   <section class="kpi-grid">
     <div class="kpi-cell">
       <div class="kpi-label mono">Verified CoT Samples</div>
-      <div class="kpi-val">684 / 684</div>
-      <div class="kpi-sub mono">29 domains · 0 failures · mean 9.015/10</div>
+      <div class="kpi-val">1,159 + 104</div>
+      <div class="kpi-sub mono">32 domains · 0 failures · mean 9.073/10</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-label mono">HF Training Splits</div>
-      <div class="kpi-val">580 / 104</div>
+      <div class="kpi-val">985 / 174</div>
       <div class="kpi-sub mono">ShareGPT (&lt;think&gt;) &amp; ChatML</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-label mono">Explore Lab Portal</div>
       <div class="kpi-val">5 Repos</div>
-      <div class="kpi-sub mono">147 modules · 77,972 LOC · 0 cycles</div>
+      <div class="kpi-sub mono">161 modules · 108,552 LOC · 0 cycles</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-label mono">External Runtime CDNs</div>
@@ -248,7 +248,7 @@ pre.code {
   <section class="grid-3">
     <a class="card" href="dataset-browser.html">
       <div>
-        <span class="card-tag mono">MODULE A · 684 VERIFIED</span>
+        <span class="card-tag mono">MODULE A · 1,159 VERIFIED</span>
         <div class="card-title">CoT Dataset &amp; Eval Browser</div>
         <div class="card-desc">
           Interactive explorer for <code>sample_distilled_coding_cot.jsonl</code> with SVG domain breakdown,
@@ -264,8 +264,8 @@ pre.code {
         <span class="card-tag accent mono">MODULE B · 5 REPOSITORIES</span>
         <div class="card-title">Explore Lab Architecture Portal</div>
         <div class="card-desc">
-          Unified cross-repo DeepWiki hub covering 147 modules, 920 functions, 281 dependency edges,
-          Tarjan cycle verification (0 cycles), and 338 mapped tests with per-repo standalone drill-downs.
+          Unified cross-repo DeepWiki hub covering 161 modules, 938 functions, 298 dependency edges,
+          Tarjan cycle verification (0 cycles), and 345 mapped tests with per-repo standalone drill-downs.
         </div>
       </div>
       <div class="card-foot mono"><span>portal.html</span><span>Launch &rarr;</span></div>
@@ -295,10 +295,10 @@ pre.code {
         <span class="mono" style="font-size:11px;color:var(--ink-faint)">anatomies/*.html</span>
       </div>
       <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px">
-        <a class="btn" style="justify-content:space-between" href="anatomies/distill-forge-anatomy.html"><span>distill-forge (29 modules · 41,383 LOC)</span><span class="mono">Open &rarr;</span></a>
+        <a class="btn" style="justify-content:space-between" href="anatomies/distill-forge-anatomy.html"><span>distill-forge (41 modules · 70,553 LOC)</span><span class="mono">Open &rarr;</span></a>
         <a class="btn" style="justify-content:space-between" href="anatomies/santa-2026-evolve-anatomy.html"><span>santa-2026-evolve (85 modules · 26,511 LOC)</span><span class="mono">Open &rarr;</span></a>
         <a class="btn" style="justify-content:space-between" href="anatomies/repo2gal-anatomy.html"><span>repo2gal (15 modules · 4,328 LOC)</span><span class="mono">Open &rarr;</span></a>
-        <a class="btn" style="justify-content:space-between" href="anatomies/agent-guardrail-suite-anatomy.html"><span>agent-guardrail-suite (14 modules · 4,388 LOC)</span><span class="mono">Open &rarr;</span></a>
+        <a class="btn" style="justify-content:space-between" href="anatomies/agent-guardrail-suite-anatomy.html"><span>agent-guardrail-suite (16 modules · 5,798 LOC)</span><span class="mono">Open &rarr;</span></a>
         <a class="btn" style="justify-content:space-between" href="anatomies/lean-hunter-anatomy.html"><span>lean-hunter (4 modules · 1,362 LOC)</span><span class="mono">Open &rarr;</span></a>
       </div>
     </div>
@@ -328,7 +328,7 @@ llamafactory-cli train configs/lora_qwen_7b.yaml</pre>
           <a class="repo-name" href="https://github.com/meat-daemon-404/distill-forge" target="_blank" rel="noopener">distill-forge</a>
           <span class="design-badge mono">Vercel DESIGN.md</span>
         </div>
-        <div class="repo-desc">Execution-verified synthetic CoT distillation factory (684 samples across 29 domains + 20 C++20 g++ verified) &amp; zero-CDN codebase anatomy compiler.</div>
+        <div class="repo-desc">Execution-verified synthetic CoT distillation factory (1,159 samples across 32 domains + 104 C++20 g++ verified) &amp; zero-CDN codebase anatomy compiler.</div>
       </div>
       <div class="repo-foot mono">
         <span class="repo-tests">20/20 pytest · CI green</span>

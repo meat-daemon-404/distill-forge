@@ -1226,16 +1226,19 @@ def export_verified_cpp20_dataset(
     max_workers: int = 4,
 ) -> dict[str, Any]:
     """Compile and run every C++20 seed with g++ -std=c++20 and write verified JSONL."""
+    from .seed_bank_cpp20_extra_a import CPP20_EXTRA_A_SEEDS
+
+    all_cpp_seeds = list(CPP20_SEEDS) + list(CPP20_EXTRA_A_SEEDS)
     gpp = find_cpp_compiler()
     if gpp is None:
-        return {"skipped": True, "reason": "g++ not found", "passed": 0, "total": len(CPP20_SEEDS)}
+        return {"skipped": True, "reason": "g++ not found", "passed": 0, "total": len(all_cpp_seeds)}
 
     def _run_one(item: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         res = verify_cpp20_program(item["code"], compiler=gpp)
         return item, res.to_dict()
 
-    with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(CPP20_SEEDS)))) as pool:
-        results = list(pool.map(_run_one, CPP20_SEEDS))
+    with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(all_cpp_seeds)))) as pool:
+        results = list(pool.map(_run_one, all_cpp_seeds))
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1263,8 +1266,8 @@ def export_verified_cpp20_dataset(
     return {
         "skipped": False,
         "compiler": str(gpp),
-        "total": len(CPP20_SEEDS),
+        "total": len(all_cpp_seeds),
         "passed": passed_count,
-        "failed": len(CPP20_SEEDS) - passed_count,
+        "failed": len(all_cpp_seeds) - passed_count,
         "output_path": str(out),
     }

@@ -173,7 +173,7 @@ def test_cpp20_verifier_and_companion_seeds() -> None:
     cpp_jsonl = PROJECT_ROOT / "artifacts" / "sample_distilled_cpp20_cot.jsonl"
     if cpp_jsonl.exists():
         rows = [json.loads(line) for line in cpp_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
-        assert len(rows) >= 20
+        assert len(rows) >= 100
         assert all(r["verification"]["passed"] is True and r["verification"]["exit_code"] == 0 for r in rows)
 
 
@@ -181,7 +181,7 @@ def test_real_curated_starter_dataset_artifact_and_lora_config() -> None:
     artifact = PROJECT_ROOT / "artifacts" / "sample_distilled_coding_cot.jsonl"
     assert artifact.exists(), "Expected artifacts/sample_distilled_coding_cot.jsonl to be generated"
     records = load_distilled_jsonl(artifact)
-    assert len(records) >= 650, f"Expected >=650 verified samples, got {len(records)}"
+    assert len(records) >= 1100, f"Expected >=1100 verified samples, got {len(records)}"
 
     seen_fps: set[str] = set()
     for rec in records:
@@ -215,7 +215,7 @@ def test_dataset_browser_generation_and_zero_cdn(tmp_path: Path) -> None:
 
     out = tmp_path / "browser_smoke.html"
     summary = build_dataset_browser(artifact, out)
-    assert summary["total_records"] >= 650
+    assert summary["total_records"] >= 1100
     assert summary["verified_count"] == summary["total_records"]
 
     html_text = out.read_text(encoding="utf-8")
@@ -239,7 +239,7 @@ def test_docs_pages_landing_hub_zero_cdn() -> None:
         "portal.html",
         "repo2gal-anatomy.html",
         "lora_qwen_7b.yaml",
-        "684",
+        "1,159",
         "reel-craft",
         "droid-body",
         "memory-atlas",

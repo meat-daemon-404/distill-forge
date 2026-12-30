@@ -1,48 +1,51 @@
 # Dataset Card: `distill_forge_coding_cot`
 
 - **Format**: `chatml` (`reasoning_tags=True`)
-- **Total Samples**: 684 (Train: 580, Val: 104)
-- **Execution-Verified**: 684/684 (100% sandbox AST+unit-test verified)
-- **Mean Judge Score**: 9.015 / 10.0
+- **Total Samples**: 1159 (Train: 985, Val: 174)
+- **Execution-Verified**: 1159/1159 (100% sandbox AST+unit-test verified)
+- **Mean Judge Score**: 9.073 / 10.0
 
 ## Category Breakdown
 
 | Category | Count |
 | --- | ---: |
-| algorithms | 5 |
+| algorithms | 6 |
 | arrays | 7 |
-| async_concurrency | 30 |
+| async_concurrency | 42 |
 | backtracking_bitmask | 3 |
-| binary_search | 5 |
-| bitwise | 14 |
-| cli_automation | 37 |
+| binary_search | 7 |
+| bitwise | 16 |
+| cli_automation | 44 |
 | concurrency_scheduling | 3 |
-| data_structures | 21 |
-| dynamic_programming | 40 |
-| frontend_engineering | 42 |
-| geometry | 11 |
-| graphs | 59 |
-| heap_scheduling | 5 |
-| intervals_greedy | 5 |
-| monotonic_queue | 4 |
-| monotonic_stack | 5 |
-| number_theory | 39 |
-| parsing_compilers | 29 |
-| performance_rca | 28 |
+| data_structures | 33 |
+| distributed_systems | 92 |
+| dynamic_programming | 52 |
+| frontend_engineering | 63 |
+| geometry | 25 |
+| graphs | 83 |
+| heap_scheduling | 6 |
+| intervals_greedy | 6 |
+| ml_numerical | 78 |
+| monotonic_queue | 5 |
+| monotonic_stack | 6 |
+| number_theory | 54 |
+| parsing_compilers | 82 |
+| performance_rca | 39 |
 | prefix_sum | 1 |
-| security_defensive | 42 |
+| security_defensive | 65 |
 | sliding_window | 2 |
-| sqlite_data | 124 |
-| strings | 13 |
+| sqlite_data | 150 |
+| storage_engines | 38 |
+| strings | 23 |
 | systems_design | 35 |
 | systems_patterns | 35 |
-| trees | 18 |
-| type_systems | 22 |
+| trees | 27 |
+| type_systems | 31 |
 
 ## Difficulty Breakdown
 
 | Difficulty | Count |
 | --- | ---: |
-| easy | 23 |
-| hard | 161 |
-| medium | 500 |
+| easy | 116 |
+| hard | 269 |
+| medium | 774 |
