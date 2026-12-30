@@ -26,12 +26,14 @@ distill-forge/
 │   ├── code_anatomy.py       # Static AST + dependency/call-graph + Tarjan SCC + flow tracer + multi-pass LLM summarizer
 │   ├── anatomy_html.py       # Zero-CDN single-file interactive HTML5/SVG renderer
 │   ├── portal.py             # Multi-repo Explore Lab Portal + per-repo standalone DeepWiki generator
-│   ├── seed_bank*.py         # 277 curated algorithm, graph, DP, math, string, compilers, security & systems CoT problems
+│   ├── seed_bank*.py         # 684 curated Python + 20 C++20 CoT problems across SQLite, Async, Types, Security, Frontend, CLI & Algos
+│   ├── cpp_verifier.py       # Real C++20 g++ (-std=c++20 -O2 -Wall -Wextra) compiler & execution verifier
 │   └── cli.py                # Unified CLI (`python -m distill_forge {distill|export|browse|anatomy|portal}`)
 ├── configs/
 │   └── lora_qwen_7b.yaml     # Ready-to-run LLaMA-Factory LoRA / QLoRA config for Qwen2.5-Coder-7B-Instruct
 ├── artifacts/
-│   ├── sample_distilled_coding_cot.jsonl   # 277/277 execution-verified Python/Algorithm/Systems CoT samples (mean 9.023/10)
+│   ├── sample_distilled_coding_cot.jsonl   # 684/684 execution-verified Python/SQLite/Systems CoT samples (mean 9.015/10)
+│   ├── sample_distilled_cpp20_cot.jsonl    # 20/20 g++ -std=c++20 compiled & executed C++20 systems/algo CoT companion samples
 │   ├── dataset-browser.html                # Zero-CDN Vercel-styled interactive CoT Dataset & Eval Browser
 │   ├── hf_export/                          # Exported ShareGPT + ChatML train/val splits, dataset_info.json, DATASET_CARD.md
 │   ├── repo2gal-anatomy.html               # Live offline interactive DeepWiki generated from d:\explore\Repo2Gal
@@ -46,11 +48,12 @@ distill-forge/
 
 | Artifact | Summary |
 | --- | --- |
-| `artifacts/sample_distilled_coding_cot.jsonl` | **277/277 execution-verified** Python, Algorithm, Graph, Flow, DP, Number Theory, Probability, String, Geometry, Compilers & Defensive Security CoT records across **20 domains** (0 failures, 277 unique AST fingerprints, mean rubric score **9.023 / 10.0**). |
+| `artifacts/sample_distilled_coding_cot.jsonl` | **684/684 execution-verified** Python, SQLite3, Asyncio, Type-System, Performance/RCA, Frontend, CLI Automation, Algorithm, Graph, Flow, DP, Number Theory, Bitwise, String, Geometry, Compilers & Defensive Security CoT records across **29 domains** (0 failures, 684 unique prompt hashes & AST fingerprints, mean rubric score **9.015 / 10.0**). |
+| `artifacts/sample_distilled_cpp20_cot.jsonl` | **20/20 C++20 `g++` compiled & executed** companion CoT records (`std::span`, `concepts`, `std::ranges`, `std::jthread`, SPSC lock-free ring buffer, `std::bit_cast`, `consteval`, RAII arena, DSU rollback, A*). |
 | `artifacts/dataset-browser.html` | **Zero-CDN** Vercel-styled interactive CoT Dataset & Eval Browser (Light/Dark toggle, SVG domain bar chart, score histogram, `/` fuzzy search, `<think>` + code + test assertion drawer, 1-click ShareGPT/ChatML JSON copy). |
-| `artifacts/hf_export/` | Stratified train/val splits (**235 train / 42 val**) in **ShareGPT** (`<think>...</think>`) and **ChatML**, plus LLaMA-Factory `dataset_info.json` and `DATASET_CARD.md`. |
+| `artifacts/hf_export/` | Stratified train/val splits (**580 train / 104 val**) in **ShareGPT** (`<think>...</think>`) and **ChatML**, plus LLaMA-Factory `dataset_info.json` and `DATASET_CARD.md`. |
 | `artifacts/repo2gal-anatomy.html` | **251 KB zero-CDN** interactive DeepWiki generated read-only from `d:\explore\Repo2Gal` (15 modules, 4,328 LOC, 22 classes, 163 functions, 39 internal edges, 0 circular dependencies, 248 mapped tests, 4 traced execution flows, 21 glossary terms). |
-| `artifacts/explore-lab-portal.html` | **951 KB zero-CDN** unified Explore Lab Architecture Portal across **5 repositories** (`repo2gal`, `santa-2026-evolve`, `lean-hunter`, `agent-guardrail-suite`, `distill-forge`: **93 modules, 45,203 LOC, 83 classes, 627 functions, 251 dependency edges, 0 import cycles, 322 mapped tests**) + 5 linked standalone HTMLs in `artifacts/anatomies/`. |
+| `artifacts/explore-lab-portal.html` | **1.35 MB zero-CDN** unified Explore Lab Architecture Portal across **5 repositories** (`repo2gal`, `santa-2026-evolve`, `lean-hunter`, `agent-guardrail-suite`, `distill-forge`: **147 modules, 77,972 LOC, 90 classes, 920 functions, 281 dependency edges, 0 import cycles, 338 mapped tests**) + 5 linked standalone HTMLs in `artifacts/anatomies/`. |
 
 ---
 
@@ -101,7 +104,7 @@ python -m distill_forge export `
 llamafactory-cli train configs\lora_qwen_7b.yaml
 ```
 
-To run **100% offline** (re-verifies all 277 curated CoT samples in isolated subprocesses, rebuilds `sample_distilled_coding_cot.jsonl`, and builds the interactive Dataset & Eval Browser):
+To run **100% offline** (re-verifies all 684 curated CoT samples in isolated subprocesses, rebuilds `sample_distilled_coding_cot.jsonl`, and builds the interactive Dataset & Eval Browser):
 
 ```powershell
 python -m distill_forge distill --offline --output artifacts\sample_distilled_coding_cot.jsonl --min-score 8.0

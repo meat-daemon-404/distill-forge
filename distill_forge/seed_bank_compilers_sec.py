@@ -212,7 +212,7 @@ COMPILERS_SEC_SEEDS: list[dict[str, Any]] = [
             "assert resolve_jailed_path('/srv/data', 'reports/2026/../q1.csv') == '/srv/data/reports/q1.csv'",
             "assert resolve_jailed_path('/srv/data', '../../etc/passwd') is None",
             "assert resolve_jailed_path('/srv/data', '/etc/passwd') is None",
-            "assert resolve_jailed_path('/srv/data', 'a\\..\\b') is None",
+            "assert resolve_jailed_path('/srv/data', 'a\\\\..\\\\b') is None",
             "assert resolve_jailed_path('/srv/data', 'file.txt\\x00.png') is None",
             "assert resolve_jailed_path('/srv/data', 'C:secret.txt') is None",
         ],

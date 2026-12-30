@@ -158,6 +158,8 @@ class VerificationResult:
     ast_fingerprint: str = ""
     has_type_hints: bool = False
     has_docstring: bool = False
+    exit_code: int = 0
+    stdout: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -467,6 +469,8 @@ def verify_solution(
                 ast_fingerprint=str(info["ast_fingerprint"]),
                 has_type_hints=bool(info["has_type_hints"]),
                 has_docstring=bool(info["has_docstring"]),
+                exit_code=124,
+                stdout="",
             )
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
@@ -487,6 +491,8 @@ def verify_solution(
                 ast_fingerprint=str(info["ast_fingerprint"]),
                 has_type_hints=bool(info["has_type_hints"]),
                 has_docstring=bool(info["has_docstring"]),
+                exit_code=int(proc.returncode),
+                stdout=proc.stdout.strip()[:240],
             )
 
         try:
@@ -506,6 +512,8 @@ def verify_solution(
                 ast_fingerprint=str(info["ast_fingerprint"]),
                 has_type_hints=bool(info["has_type_hints"]),
                 has_docstring=bool(info["has_docstring"]),
+                exit_code=int(proc.returncode),
+                stdout=proc.stdout.strip()[:240],
             )
 
         tests_passed = int(res.get("passed", 0))
@@ -524,6 +532,8 @@ def verify_solution(
             ast_fingerprint=str(info["ast_fingerprint"]),
             has_type_hints=bool(info["has_type_hints"]),
             has_docstring=bool(info["has_docstring"]),
+            exit_code=int(proc.returncode),
+            stdout=stdout_lines[-1][:240],
         )
 
 

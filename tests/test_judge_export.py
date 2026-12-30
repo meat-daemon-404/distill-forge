@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
+from distill_forge.cpp_verifier import find_cpp_compiler, verify_cpp20_program
 from distill_forge.dataset_browser import build_dataset_browser
 from distill_forge.dataset_gen import CandidateSolution, verify_solution
 from distill_forge.export_hf import convert_record, export_dataset
@@ -96,15 +99,16 @@ def test_export_formats_and_splits(tmp_path: Path) -> None:
         "1. Invariant: return x + 1 in O(1) time and O(1) space.\n"
         "2. Edge cases: zero and negative integers."
     )
-    cands = [
-        _make_candidate(
+    cands = []
+    for i in range(1, 7):
+        cand = _make_candidate(
             f"task_{i}",
             0,
             f"def inc(x: int) -> int:\n    '''Add 1 (variant {i}).'''\n    delta = {i} - {i - 1}\n    return x + delta\n",
             cot + f" Note {i}.",
         )
-        for i in range(1, 7)
-    ]
+        cand.prompt = f"Return x + 1 (variant {i})."
+        cands.append(cand)
     records, _ = judge_dedup_and_filter(cands, min_score=7.0, top_k_per_task=1, jaccard_threshold=0.99)
     # All have distinct constant expressions so all 6 survive
     assert len(records) == 6
@@ -131,15 +135,59 @@ def test_export_formats_and_splits(tmp_path: Path) -> None:
     assert Path(summary["dataset_card"]).exists()
 
 
+def test_prompt_hash_deduplication() -> None:
+    cot = (
+        "1. Invariant: increment input integer by one in O(1) time and O(1) space.\n"
+        "2. Edge cases: zero, negative numbers, and large ints work without overflow."
+    )
+    c1 = _make_candidate(
+        "dup_prompt_a",
+        0,
+        "def inc(x: int) -> int:\n    '''Add one.'''\n    return x + 1\n",
+        cot,
+    )
+    # Different task_id & distinct AST, but whitespace/casing-normalized identical prompt
+    c2 = _make_candidate(
+        "dup_prompt_b",
+        0,
+        "def inc(x: int) -> int:\n    '''Add one via step.'''\n    step = 1\n    return x + step\n",
+        cot + " Variant wording.",
+    )
+    c2.prompt = "  Return   x  +  1.  "
+    records, stats = judge_dedup_and_filter([c1, c2], min_score=7.0, top_k_per_task=1, jaccard_threshold=0.95)
+    assert stats.dedup_prompt_dup == 1
+    assert len(records) == 1
+
+
+@pytest.mark.skipif(find_cpp_compiler() is None, reason="C++20 g++ compiler not installed")
+def test_cpp20_verifier_and_companion_seeds() -> None:
+    src = (
+        "#include <cassert>\n#include <iostream>\n#include <span>\n#include <vector>\n"
+        "int main() { std::vector<int> v{1,2,3}; std::span<const int> sp(v); "
+        'assert(sp.size() == 3); std::cout << "passed\\n"; return 0; }\n'
+    )
+    res = verify_cpp20_program(src)
+    assert res.compiled is True and res.passed is True
+    assert res.exit_code == 0 and "passed" in res.stdout
+
+    cpp_jsonl = PROJECT_ROOT / "artifacts" / "sample_distilled_cpp20_cot.jsonl"
+    if cpp_jsonl.exists():
+        rows = [json.loads(line) for line in cpp_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
+        assert len(rows) >= 20
+        assert all(r["verification"]["passed"] is True and r["verification"]["exit_code"] == 0 for r in rows)
+
+
 def test_real_curated_starter_dataset_artifact_and_lora_config() -> None:
     artifact = PROJECT_ROOT / "artifacts" / "sample_distilled_coding_cot.jsonl"
     assert artifact.exists(), "Expected artifacts/sample_distilled_coding_cot.jsonl to be generated"
     records = load_distilled_jsonl(artifact)
-    assert len(records) >= 220, f"Expected >=220 verified samples, got {len(records)}"
+    assert len(records) >= 650, f"Expected >=650 verified samples, got {len(records)}"
 
     seen_fps: set[str] = set()
     for rec in records:
         assert rec.verification.get("passed") is True, f"{rec.task_id} not verified"
+        assert rec.verification.get("exit_code") == 0, f"{rec.task_id} non-zero exit_code"
+        assert "passed" in rec.verification.get("stdout", ""), f"{rec.task_id} missing pass stdout"
         assert rec.scores.get("overall", 0.0) >= 8.0
         assert len(rec.reasoning.split()) >= 35
         fp = rec.verification.get("ast_fingerprint", "")
@@ -167,7 +215,7 @@ def test_dataset_browser_generation_and_zero_cdn(tmp_path: Path) -> None:
 
     out = tmp_path / "browser_smoke.html"
     summary = build_dataset_browser(artifact, out)
-    assert summary["total_records"] >= 220
+    assert summary["total_records"] >= 650
     assert summary["verified_count"] == summary["total_records"]
 
     html_text = out.read_text(encoding="utf-8")
@@ -191,7 +239,7 @@ def test_docs_pages_landing_hub_zero_cdn() -> None:
         "portal.html",
         "repo2gal-anatomy.html",
         "lora_qwen_7b.yaml",
-        "277",
+        "684",
         "reel-craft",
         "droid-body",
         "memory-atlas",

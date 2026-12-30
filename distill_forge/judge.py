@@ -229,6 +229,11 @@ def _normalized_code_hash(code: str) -> str:
     return hashlib.sha256(stripped.encode("utf-8")).hexdigest()[:24]
 
 
+def _normalized_prompt_hash(prompt: str) -> str:
+    norm = re.sub(r"\s+", " ", prompt.strip().lower())
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:24]
+
+
 def _token_shingles(text: str, k: int = 4) -> set[tuple[str, ...]]:
     tokens = re.findall(r"[A-Za-z_]\w*|\d+|[^\sA-Za-z0-9_]", text.lower())
     if len(tokens) < k:
@@ -249,6 +254,7 @@ class FilterStats:
     input_candidates: int = 0
     failed_verification: int = 0
     below_min_score: int = 0
+    dedup_prompt_dup: int = 0
     dedup_exact_code: int = 0
     dedup_ast_clone: int = 0
     dedup_near_jaccard: int = 0
@@ -287,6 +293,7 @@ def judge_dedup_and_filter(
             continue
         scored_by_task[cand.task_id].append((cand, score))
 
+    seen_prompt_hashes: dict[str, str] = {}
     seen_code_hashes: set[str] = set()
     seen_ast_fps: set[str] = set()
     kept_shingles_by_task: dict[str, list[set[tuple[str, ...]]]] = defaultdict(list)
@@ -308,6 +315,12 @@ def judge_dedup_and_filter(
                 stats.dropped_by_topk += 1
                 continue
 
+            prompt_hash = _normalized_prompt_hash(cand.prompt)
+            prev_task = seen_prompt_hashes.get(prompt_hash)
+            if prev_task is not None and prev_task != cand.task_id:
+                stats.dedup_prompt_dup += 1
+                continue
+
             code_hash = _normalized_code_hash(cand.code)
             if code_hash in seen_code_hashes:
                 stats.dedup_exact_code += 1
@@ -326,6 +339,7 @@ def judge_dedup_and_filter(
                 stats.dedup_near_jaccard += 1
                 continue
 
+            seen_prompt_hashes.setdefault(prompt_hash, cand.task_id)
             seen_code_hashes.add(code_hash)
             if ast_fp:
                 seen_ast_fps.add(ast_fp)
