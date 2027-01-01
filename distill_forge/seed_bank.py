@@ -31,6 +31,23 @@ from .seed_bank_wave2_batch3 import WAVE2_BATCH3_SEEDS
 from .seed_bank_wave2_batch4 import WAVE2_BATCH4_SEEDS
 from .seed_bank_wave2_batch5 import WAVE2_BATCH5_SEEDS
 from .seed_bank_wave2_batch6 import WAVE2_BATCH6_SEEDS
+from .seed_bank_w3_algos_sec_b import W3_ALGOS_SEC_B_SEEDS
+from .seed_bank_w3_ast_prop_b import W3_AST_PROP_B_SEEDS
+from .seed_bank_w3_ast_static import W3_AST_STATIC_SEEDS
+from .seed_bank_w3_compilers_sql_b import W3_COMPILERS_SQL_B_SEEDS
+from .seed_bank_w3_crypto import W3_CRYPTO_SEEDS
+from .seed_bank_w3_crypto_b import W3_CRYPTO_B_SEEDS
+from .seed_bank_w3_final_batch import W3_FINAL_BATCH_SEEDS
+from .seed_bank_w3_more_algo_ds import W3_MORE_ALGO_DS_SEEDS
+from .seed_bank_w3_more_ml_comp import W3_MORE_ML_COMP_SEEDS
+from .seed_bank_w3_more_sys_sec import W3_MORE_SYS_SEC_SEEDS
+from .seed_bank_w3_network import W3_NETWORK_SEEDS
+from .seed_bank_w3_network_b import W3_NETWORK_B_SEEDS
+from .seed_bank_w3_num_autodiff import W3_NUM_AUTODIFF_SEEDS
+from .seed_bank_w3_os_sched import W3_OS_SCHED_SEEDS
+from .seed_bank_w3_prob_num_b import W3_PROB_NUM_B_SEEDS
+from .seed_bank_w3_prob_stats import W3_PROB_STATS_SEEDS
+from .seed_bank_w3_proptest_formal import W3_PROPTEST_FORMAL_SEEDS
 from .seed_bank_wave2_batch7 import WAVE2_BATCH7_SEEDS
 
 CURATED_BANK: list[dict[str, Any]] = (
@@ -60,6 +77,23 @@ CURATED_BANK: list[dict[str, Any]] = (
     + WAVE2_BATCH5_SEEDS
     + WAVE2_BATCH6_SEEDS
     + WAVE2_BATCH7_SEEDS
+    + W3_CRYPTO_SEEDS
+    + W3_NETWORK_SEEDS
+    + W3_AST_STATIC_SEEDS
+    + W3_PROPTEST_FORMAL_SEEDS
+    + W3_PROB_STATS_SEEDS
+    + W3_NUM_AUTODIFF_SEEDS
+    + W3_OS_SCHED_SEEDS
+    + W3_CRYPTO_B_SEEDS
+    + W3_NETWORK_B_SEEDS
+    + W3_AST_PROP_B_SEEDS
+    + W3_PROB_NUM_B_SEEDS
+    + W3_COMPILERS_SQL_B_SEEDS
+    + W3_ALGOS_SEC_B_SEEDS
+    + W3_MORE_ALGO_DS_SEEDS
+    + W3_MORE_SYS_SEC_SEEDS
+    + W3_MORE_ML_COMP_SEEDS
+    + W3_FINAL_BATCH_SEEDS
 )
 
 

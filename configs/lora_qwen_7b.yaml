@@ -1,7 +1,7 @@
 # =============================================================================
 # distill-forge — Production LoRA / QLoRA Fine-Tuning Configuration
 # Target Model : Qwen/Qwen2.5-Coder-7B-Instruct
-# Dataset      : 1,159 execution-verified CoT records (985 train / 174 val, mean 9.073/10)
+# Dataset      : 1,824 execution-verified CoT records (1,548 train / 276 val, mean 9.096/10)
 # Compatible   : LLaMA-Factory (>=0.9.1) / TRL SFTTrainer
 # Hardware     : 1x 24GB GPU (LoRA bf16) or 1x 8GB-16GB GPU (QLoRA 4-bit NF4)
 # =============================================================================
