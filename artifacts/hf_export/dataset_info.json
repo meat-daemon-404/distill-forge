@@ -1,15 +1,15 @@
 {
   "distill_forge_coding_cot": {
-    "file_name": "distill_forge_coding_cot_chatml_all.jsonl",
+    "file_name": "distill_forge_coding_cot_sharegpt_all.jsonl",
     "formatting": "sharegpt",
     "columns": {
-      "messages": "messages"
+      "messages": "conversations"
     },
     "tags": {
-      "role_tag": "role",
-      "content_tag": "content",
-      "user_tag": "user",
-      "assistant_tag": "assistant",
+      "role_tag": "from",
+      "content_tag": "value",
+      "user_tag": "human",
+      "assistant_tag": "gpt",
       "system_tag": "system"
     }
   }

@@ -48,6 +48,11 @@ from .seed_bank_w3_os_sched import W3_OS_SCHED_SEEDS
 from .seed_bank_w3_prob_num_b import W3_PROB_NUM_B_SEEDS
 from .seed_bank_w3_prob_stats import W3_PROB_STATS_SEEDS
 from .seed_bank_w3_proptest_formal import W3_PROPTEST_FORMAL_SEEDS
+from .seed_bank_w4_bio_robotics import W4_BIO_ROBOTICS_SEEDS
+from .seed_bank_w4_compilers_gfx import W4_COMPILERS_GFX_SEEDS
+from .seed_bank_w4_consensus_db import W4_CONSENSUS_DB_SEEDS
+from .seed_bank_w4_crypto_dsp import W4_CRYPTO_DSP_SEEDS
+from .seed_bank_w4_dsp_extra import W4_DSP_EXTRA_SEEDS
 from .seed_bank_wave2_batch7 import WAVE2_BATCH7_SEEDS
 
 CURATED_BANK: list[dict[str, Any]] = (
@@ -94,6 +99,11 @@ CURATED_BANK: list[dict[str, Any]] = (
     + W3_MORE_SYS_SEC_SEEDS
     + W3_MORE_ML_COMP_SEEDS
     + W3_FINAL_BATCH_SEEDS
+    + W4_CONSENSUS_DB_SEEDS
+    + W4_COMPILERS_GFX_SEEDS
+    + W4_BIO_ROBOTICS_SEEDS
+    + W4_CRYPTO_DSP_SEEDS
+    + W4_DSP_EXTRA_SEEDS
 )
 
 

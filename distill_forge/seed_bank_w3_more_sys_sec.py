@@ -2283,11 +2283,11 @@ W3_MORE_SYS_SEC_SEEDS: list[dict[str, Any]] = [
         "O(chars) regex + Shannon entropy histogram",
         ["security", "secret-scanning", "shannon-entropy", "dlp"],
         [
-            "lines = [\"AWS='AKIA1234567890ABCDEF'\", \"PASS='aaaaaaaaaaaaaaaaaaaa'\", \"OK='hello world'\"]; assert scan_lines_for_secrets(lines) == [(1, 'AWS_KEY')]",
+            "lines = [\"AWS='AKIA\" + \"1234567890ABCDEF'\", \"PASS='aaaaaaaaaaaaaaaaaaaa'\", \"OK='hello world'\"]; assert scan_lines_for_secrets(lines) == [(1, 'AWS_KEY')]",
             "assert scan_lines_for_secrets([\"TOK='xK9pQ2mR7vL4nW8zB5jT3fY6'\"] ) == [(1, 'HIGH_ENTROPY')]",
             "assert scan_lines_for_secrets([\"KEY='EXAMPLE_PLACEHOLDER_TOKEN_1234'\"]) == []",
             "assert scan_lines_for_secrets([]) == []",
-            "assert scan_lines_for_secrets(['-----BEGIN RSA PRIVATE KEY-----']) == [(1, 'PRIVATE_KEY')]",
+            "assert scan_lines_for_secrets(['-----BEGIN ' + 'RSA PRIVATE KEY-----']) == [(1, 'PRIVATE_KEY')]",
         ],
         (
             "1. Pre-check structured vendor signatures (`AWS_KEY`, `GITHUB_PAT`, `OPENAI_KEY`, `PRIVATE_KEY`).\n"

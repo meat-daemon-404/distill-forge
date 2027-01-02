@@ -1228,8 +1228,14 @@ def export_verified_cpp20_dataset(
     """Compile and run every C++20 seed with g++ -std=c++20 and write verified JSONL."""
     from .seed_bank_cpp20_extra_a import CPP20_EXTRA_A_SEEDS
     from .seed_bank_cpp20_extra_b1 import CPP20_EXTRA_B1_SEEDS
+    from .seed_bank_cpp20_extra_b2 import CPP20_EXTRA_B2_SEEDS
 
-    all_cpp_seeds = list(CPP20_SEEDS) + list(CPP20_EXTRA_A_SEEDS) + list(CPP20_EXTRA_B1_SEEDS)
+    all_cpp_seeds = (
+        list(CPP20_SEEDS)
+        + list(CPP20_EXTRA_A_SEEDS)
+        + list(CPP20_EXTRA_B1_SEEDS)
+        + list(CPP20_EXTRA_B2_SEEDS)
+    )
     gpp = find_cpp_compiler()
     if gpp is None:
         return {"skipped": True, "reason": "g++ not found", "passed": 0, "total": len(all_cpp_seeds)}

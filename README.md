@@ -26,14 +26,14 @@ distill-forge/
 │   ├── code_anatomy.py       # Static AST + dependency/call-graph + Tarjan SCC + flow tracer + multi-pass LLM summarizer
 │   ├── anatomy_html.py       # Zero-CDN single-file interactive HTML5/SVG renderer
 │   ├── portal.py             # Multi-repo Explore Lab Portal + per-repo standalone DeepWiki generator
-│   ├── seed_bank*.py         # 1,824 curated Python + 242 C++20 CoT problems across SQLite, Async, Types, Security, Frontend, CLI & Algos
+│   ├── seed_bank*.py         # 2,727 curated Python + 375 C++20 CoT problems across 45 domains (Consensus, DB, Compilers, GFX, Bio, Robotics, Crypto, DSP, SQLite, Async, Sec & Algos)
 │   ├── cpp_verifier.py       # Real C++20 g++ (-std=c++20 -O2 -Wall -Wextra) compiler & execution verifier
 │   └── cli.py                # Unified CLI (`python -m distill_forge {distill|export|browse|anatomy|portal}`)
 ├── configs/
 │   └── lora_qwen_7b.yaml     # Ready-to-run LLaMA-Factory LoRA / QLoRA config for Qwen2.5-Coder-7B-Instruct
 ├── artifacts/
-│   ├── sample_distilled_coding_cot.jsonl   # 1,824/1,824 execution-verified Python/SQLite/Systems CoT samples (mean 9.096/10)
-│   ├── sample_distilled_cpp20_cot.jsonl    # 242/242 g++ -std=c++20 compiled & executed C++20 systems/algo CoT companion samples
+│   ├── sample_distilled_coding_cot.jsonl   # 2,727/2,727 execution-verified Python CoT samples across 45 domains (mean 9.194/10)
+│   ├── sample_distilled_cpp20_cot.jsonl    # 375/375 g++ -std=c++20 compiled & executed C++20 systems/algo CoT companion samples
 │   ├── dataset-browser.html                # Zero-CDN Vercel-styled interactive CoT Dataset & Eval Browser
 │   ├── hf_export/                          # Exported ShareGPT + ChatML train/val splits, dataset_info.json, DATASET_CARD.md
 │   ├── repo2gal-anatomy.html               # Live offline interactive DeepWiki generated from d:\explore\Repo2Gal
@@ -48,12 +48,12 @@ distill-forge/
 
 | Artifact | Summary |
 | --- | --- |
-| `artifacts/sample_distilled_coding_cot.jsonl` | **1,824/1,824 execution-verified** Python, SQLite3, Distributed Systems, ML/Numerical, Storage Engines, Asyncio, Type-System, Performance/RCA, Frontend, CLI Automation, Algorithm, Graph, Flow, DP, Number Theory, Bitwise, String, Geometry, Compilers, Formal/Property-Testing, Cryptography, Networking & Defensive Security CoT records across **37 domains** (0 failures, 1,824 unique prompt hashes & AST fingerprints, mean rubric score **9.096 / 10.0**). |
-| `artifacts/sample_distilled_cpp20_cot.jsonl` | **242/242 C++20 `g++` compiled & executed** companion CoT records (`std::span`, `concepts`, `std::ranges`, `std::jthread`, `std::barrier`, `std::latch`, lock-free queues, `std::bit_cast`, `consteval`, RAII arena, Dinic/MCMF/A*, Fenwick/SegTree, Ring/SkipList, coroutines/SIMD/bitops). |
-| `artifacts/dataset-browser.html` | **6.08 MB zero-CDN** Vercel-styled interactive CoT Dataset & Eval Browser (Light/Dark toggle, SVG domain bar chart, score histogram, `/` fuzzy search, `<think>` + code + test assertion drawer, 1-click ShareGPT/ChatML JSON copy). |
-| `artifacts/hf_export/` | Stratified train/val splits (**1,548 train / 276 val**) in **ShareGPT** (`<think>...</think>`) and **ChatML**, plus LLaMA-Factory `dataset_info.json` and `DATASET_CARD.md`. |
+| `artifacts/sample_distilled_coding_cot.jsonl` | **2,727/2,727 execution-verified** Python, Distributed Consensus, Database Internals, Compiler IR/SSA, Graphics/BVH, Bioinformatics, Robotics/Control, DSP, SQLite3, Distributed Systems, ML/Numerical, Storage Engines, Asyncio, Type-System, Performance/RCA, Frontend, CLI Automation, Algorithm, Graph, Flow, DP, Number Theory, Bitwise, String, Geometry, Formal/Property-Testing, Cryptography, Networking & Defensive Security CoT records across **45 domains** (0 failures, 2,727 unique prompt hashes & AST fingerprints, mean rubric score **9.194 / 10.0**). |
+| `artifacts/sample_distilled_cpp20_cot.jsonl` | **375/375 C++20 `g++` compiled & executed** companion CoT records (`std::span`, `concepts`, `std::ranges`, `std::jthread`, `std::barrier`, `std::latch`, lock-free queues, `std::bit_cast`, `consteval`, RAII arena, Dinic/MCMF/A*, Fenwick/SegTree, Ring/SkipList, coroutines/SIMD/bitops). |
+| `artifacts/dataset-browser.html` | Zero-CDN Vercel-styled interactive CoT Dataset & Eval Browser (Light/Dark toggle, SVG domain bar chart across 45 domains, score histogram, `/` fuzzy search, `<think>` + code + test assertion drawer, 1-click ShareGPT/ChatML JSON copy). |
+| `artifacts/hf_export/` | Stratified train/val splits (**2,315 train / 412 val**) in **ShareGPT** (`<think>...</think>`) and **ChatML**, plus LLaMA-Factory `dataset_info.json` and `DATASET_CARD.md`. |
 | `artifacts/repo2gal-anatomy.html` | **252 KB zero-CDN** interactive DeepWiki generated read-only from `d:\explore\Repo2Gal` (15 modules, 4,403 LOC, 22 classes, 165 functions, 39 internal edges, 0 circular dependencies, 264 mapped tests, 4 traced execution flows, 21 glossary terms). |
-| `artifacts/explore-lab-portal.html` | **1.39 MB zero-CDN** unified Explore Lab Architecture Portal across **5 repositories** (`repo2gal`, `santa-2026-evolve`, `lean-hunter`, `agent-guardrail-suite`, `distill-forge`: **183 modules, 150,961 LOC, 98 classes, 977 functions, 332 dependency edges, 0 import cycles, 368 mapped tests**) + 5 linked standalone HTMLs in `artifacts/anatomies/`. |
+| `artifacts/explore-lab-portal.html` | **1.46 MB zero-CDN** unified Explore Lab Architecture Portal across **5 repositories** (`repo2gal`, `santa-2026-evolve`, `lean-hunter`, `agent-guardrail-suite`, `distill-forge`: **197 modules, 209,210 LOC, 101 classes, 1,002 functions, 380 dependency edges, 0 import cycles, 386 mapped tests**) + 5 linked standalone HTMLs in `artifacts/anatomies/`. |
 
 ---
 
@@ -104,7 +104,7 @@ python -m distill_forge export `
 llamafactory-cli train configs\lora_qwen_7b.yaml
 ```
 
-To run **100% offline** (re-verifies all 1,824 curated CoT samples in isolated subprocesses, rebuilds `sample_distilled_coding_cot.jsonl`, and builds the interactive Dataset & Eval Browser):
+To run **100% offline** (re-verifies all 2,727 curated CoT samples in isolated subprocesses, rebuilds `sample_distilled_coding_cot.jsonl`, and builds the interactive Dataset & Eval Browser):
 
 ```powershell
 python -m distill_forge distill --offline --output artifacts\sample_distilled_coding_cot.jsonl --min-score 8.0

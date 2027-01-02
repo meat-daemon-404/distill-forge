@@ -1,0 +1,16 @@
+{
+  "distill_forge_coding_cot": {
+    "file_name": "distill_forge_coding_cot_chatml_all.jsonl",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant",
+      "system_tag": "system"
+    }
+  }
+}
